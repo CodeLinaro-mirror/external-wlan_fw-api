@@ -284,6 +284,7 @@
  * 3.154 Add T2H PEER_DEL_ALL_GLOBAL_VDEV_ID_UNMAP msg def.
  * 3.155 Add rxmon hdrlen specs in rx_ring_selection_cfg_t.
  * 3.156 Add qdata_consent_pkt flag in rx_peer_metadata_v1a and v2.
+<<<<<<< HEAD
 * 3.157 Add TCL_METADATA_V3 defs.
 * 3.158 Add more fields in htt_tx_monitor_cfg_t.
 * 3.159 Add enable_sa_search and enable_da_search flags in htt_ast_info_t. 
@@ -292,6 +293,14 @@
 */
 #define HTT_CURRENT_VERSION_MAJOR 3
 #define HTT_CURRENT_VERSION_MINOR 161
+=======
+ * 3.157 Add TCL_METADATA_V3 defs.
+ * 3.158 Add more fields in htt_tx_monitor_cfg_t.
+ * 3.159 Add enable_sa_search and enable_da_search flags in htt_ast_info_t.
+ */
+#define HTT_CURRENT_VERSION_MAJOR 3
+#define HTT_CURRENT_VERSION_MINOR 159
+>>>>>>> 470b1825 (fw-api: CL 33096121 - update fw common interface files)
 
 #define HTT_NUM_TX_FRAG_DESC  1024
 
