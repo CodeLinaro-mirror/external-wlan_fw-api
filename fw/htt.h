@@ -298,14 +298,19 @@
  * 3.158 Add more fields in htt_tx_monitor_cfg_t.
  * 3.159 Add enable_sa_search and enable_da_search flags in htt_ast_info_t.
  * 3.160 Add is_txop_intent_valid and qmid fields in MPDUQ_OR_MSDUQ_INFO.
+ * 3.161 Add rxdma1_status_ring fields in rx_ring_selection_cfg.
  */
 #define HTT_CURRENT_VERSION_MAJOR 3
+<<<<<<< HEAD
 <<<<<<< HEAD
 #define HTT_CURRENT_VERSION_MINOR 159
 >>>>>>> 470b1825 (fw-api: CL 33096121 - update fw common interface files)
 =======
 #define HTT_CURRENT_VERSION_MINOR 160
 >>>>>>> 3ab8a9d4 (fw-api: CL 33495147 - update fw common interface files)
+=======
+#define HTT_CURRENT_VERSION_MINOR 161
+>>>>>>> 90e7f35d (fw-api: CL 33572043 - update fw common interface files)
 
 #define HTT_NUM_TX_FRAG_DESC  1024
 
