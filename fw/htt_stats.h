@@ -12715,6 +12715,147 @@ typedef struct {
         ((_var) |= ((_val) << HTT_STATS_PHY_RESET_XTAL_FROM_OTP_S)); \
     } while (0)
 
+#define HTT_STATS_PHY_RESET_TPCCAL2GFPC_DYN_M 0x00020000
+#define HTT_STATS_PHY_RESET_TPCCAL2GFPC_DYN_S 17
+#define HTT_STATS_PHY_RESET_TPCCAL2GFPC_DYN_GET(_var) \
+    (((_var) & HTT_STATS_PHY_RESET_TPCCAL2GFPC_DYN_M) >> \
+     HTT_STATS_PHY_RESET_TPCCAL2GFPC_DYN_S)
+/* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_PHY_RESET_STATS_TPCCAL2GFPC_DYN_GET(_var) \
+    HTT_STATS_PHY_RESET_TPCCAL2GFPC_DYN_GET(_var)
+#define HTT_STATS_PHY_RESET_TPCCAL2GFPC_DYN_SET(_var, _val) \
+    do { \
+        HTT_CHECK_SET_VAL(HTT_STATS_PHY_RESET_TPCCAL2GFPC_DYN, _val); \
+        ((_var) |= ((_val) << HTT_STATS_PHY_RESET_TPCCAL2GFPC_DYN_S)); \
+    } while (0)
+
+#define HTT_STATS_PHY_RESET_TPCCAL2GOPC_DYN_M 0x00040000
+#define HTT_STATS_PHY_RESET_TPCCAL2GOPC_DYN_S 18
+#define HTT_STATS_PHY_RESET_TPCCAL2GOPC_DYN_GET(_var) \
+    (((_var) & HTT_STATS_PHY_RESET_TPCCAL2GOPC_DYN_M) >> \
+     HTT_STATS_PHY_RESET_TPCCAL2GOPC_DYN_S)
+/* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_PHY_RESET_STATS_TPCCAL2GOPC_DYN_GET(_var) \
+    HTT_STATS_PHY_RESET_TPCCAL2GOPC_DYN_GET(_var)
+#define HTT_STATS_PHY_RESET_TPCCAL2GOPC_DYN_SET(_var, _val) \
+    do { \
+        HTT_CHECK_SET_VAL(HTT_STATS_PHY_RESET_TPCCAL2GOPC_DYN, _val); \
+        ((_var) |= ((_val) << HTT_STATS_PHY_RESET_TPCCAL2GOPC_DYN_S)); \
+    } while (0)
+
+#define HTT_STATS_PHY_RESET_TPCCAL5GFPC_DYN_M 0x00080000
+#define HTT_STATS_PHY_RESET_TPCCAL5GFPC_DYN_S 19
+#define HTT_STATS_PHY_RESET_TPCCAL5GFPC_DYN_GET(_var) \
+    (((_var) & HTT_STATS_PHY_RESET_TPCCAL5GFPC_DYN_M) >> \
+     HTT_STATS_PHY_RESET_TPCCAL5GFPC_DYN_S)
+/* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_PHY_RESET_STATS_TPCCAL5GFPC_DYN_GET(_var) \
+    HTT_STATS_PHY_RESET_TPCCAL5GFPC_DYN_GET(_var)
+#define HTT_STATS_PHY_RESET_TPCCAL5GFPC_DYN_SET(_var, _val) \
+    do { \
+        HTT_CHECK_SET_VAL(HTT_STATS_PHY_RESET_TPCCAL5GFPC_DYN, _val); \
+        ((_var) |= ((_val) << HTT_STATS_PHY_RESET_TPCCAL5GFPC_DYN_S)); \
+    } while (0)
+
+#define HTT_STATS_PHY_RESET_TPCCAL5GOPC_DYN_M 0x00100000
+#define HTT_STATS_PHY_RESET_TPCCAL5GOPC_DYN_S 20
+#define HTT_STATS_PHY_RESET_TPCCAL5GOPC_DYN_GET(_var) \
+    (((_var) & HTT_STATS_PHY_RESET_TPCCAL5GOPC_DYN_M) >> \
+     HTT_STATS_PHY_RESET_TPCCAL5GOPC_DYN_S)
+/* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_PHY_RESET_STATS_TPCCAL5GOPC_DYN_GET(_var) \
+    HTT_STATS_PHY_RESET_TPCCAL5GOPC_DYN_GET(_var)
+#define HTT_STATS_PHY_RESET_TPCCAL5GOPC_DYN_SET(_var, _val) \
+    do { \
+        HTT_CHECK_SET_VAL(HTT_STATS_PHY_RESET_TPCCAL5GOPC_DYN, _val); \
+        ((_var) |= ((_val) << HTT_STATS_PHY_RESET_TPCCAL5GOPC_DYN_S)); \
+    } while (0)
+
+#define HTT_STATS_PHY_RESET_TPCCAL6GFPC_DYN_M 0x00200000
+#define HTT_STATS_PHY_RESET_TPCCAL6GFPC_DYN_S 21
+#define HTT_STATS_PHY_RESET_TPCCAL6GFPC_DYN_GET(_var) \
+    (((_var) & HTT_STATS_PHY_RESET_TPCCAL6GFPC_DYN_M) >> \
+     HTT_STATS_PHY_RESET_TPCCAL6GFPC_DYN_S)
+/* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_PHY_RESET_STATS_TPCCAL6GFPC_DYN_GET(_var) \
+    HTT_STATS_PHY_RESET_TPCCAL6GFPC_DYN_GET(_var)
+#define HTT_STATS_PHY_RESET_TPCCAL6GFPC_DYN_SET(_var, _val) \
+    do { \
+        HTT_CHECK_SET_VAL(HTT_STATS_PHY_RESET_TPCCAL6GFPC_DYN, _val); \
+        ((_var) |= ((_val) << HTT_STATS_PHY_RESET_TPCCAL6GFPC_DYN_S)); \
+    } while (0)
+
+#define HTT_STATS_PHY_RESET_TPCCAL6GOPC_DYN_M 0x00400000
+#define HTT_STATS_PHY_RESET_TPCCAL6GOPC_DYN_S 22
+#define HTT_STATS_PHY_RESET_TPCCAL6GOPC_DYN_GET(_var) \
+    (((_var) & HTT_STATS_PHY_RESET_TPCCAL6GOPC_DYN_M) >> \
+     HTT_STATS_PHY_RESET_TPCCAL6GOPC_DYN_S)
+/* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_PHY_RESET_STATS_TPCCAL6GOPC_DYN_GET(_var) \
+    HTT_STATS_PHY_RESET_TPCCAL6GOPC_DYN_GET(_var)
+#define HTT_STATS_PHY_RESET_TPCCAL6GOPC_DYN_SET(_var, _val) \
+    do { \
+        HTT_CHECK_SET_VAL(HTT_STATS_PHY_RESET_TPCCAL6GOPC_DYN, _val); \
+        ((_var) |= ((_val) << HTT_STATS_PHY_RESET_TPCCAL6GOPC_DYN_S)); \
+    } while (0)
+
+#define HTT_STATS_PHY_RESET_RXGAINCAL2G_DYN_M 0x00800000
+#define HTT_STATS_PHY_RESET_RXGAINCAL2G_DYN_S 23
+#define HTT_STATS_PHY_RESET_RXGAINCAL2G_DYN_GET(_var) \
+    (((_var) & HTT_STATS_PHY_RESET_RXGAINCAL2G_DYN_M) >> \
+     HTT_STATS_PHY_RESET_RXGAINCAL2G_DYN_S)
+/* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_PHY_RESET_STATS_RXGAINCAL2G_DYN_GET(_var) \
+    HTT_STATS_PHY_RESET_RXGAINCAL2G_DYN_GET(_var)
+#define HTT_STATS_PHY_RESET_RXGAINCAL2G_DYN_SET(_var, _val) \
+    do { \
+        HTT_CHECK_SET_VAL(HTT_STATS_PHY_RESET_RXGAINCAL2G_DYN, _val); \
+        ((_var) |= ((_val) << HTT_STATS_PHY_RESET_RXGAINCAL2G_DYN_S)); \
+    } while (0)
+
+#define HTT_STATS_PHY_RESET_RXGAINCAL5G_DYN_M 0x01000000
+#define HTT_STATS_PHY_RESET_RXGAINCAL5G_DYN_S 24
+#define HTT_STATS_PHY_RESET_RXGAINCAL5G_DYN_GET(_var) \
+    (((_var) & HTT_STATS_PHY_RESET_RXGAINCAL5G_DYN_M) >> \
+     HTT_STATS_PHY_RESET_RXGAINCAL5G_DYN_S)
+/* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_PHY_RESET_STATS_RXGAINCAL5G_DYN_GET(_var) \
+    HTT_STATS_PHY_RESET_RXGAINCAL5G_DYN_GET(_var)
+#define HTT_STATS_PHY_RESET_RXGAINCAL5G_DYN_SET(_var, _val) \
+    do { \
+        HTT_CHECK_SET_VAL(HTT_STATS_PHY_RESET_RXGAINCAL5G_DYN, _val); \
+        ((_var) |= ((_val) << HTT_STATS_PHY_RESET_RXGAINCAL5G_DYN_S)); \
+    } while (0)
+
+#define HTT_STATS_PHY_RESET_RXGAINCAL6G_DYN_M 0x02000000
+#define HTT_STATS_PHY_RESET_RXGAINCAL6G_DYN_S 25
+#define HTT_STATS_PHY_RESET_RXGAINCAL6G_DYN_GET(_var) \
+    (((_var) & HTT_STATS_PHY_RESET_RXGAINCAL6G_DYN_M) >> \
+     HTT_STATS_PHY_RESET_RXGAINCAL6G_DYN_S)
+/* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_PHY_RESET_STATS_RXGAINCAL6G_DYN_GET(_var) \
+    HTT_STATS_PHY_RESET_RXGAINCAL6G_DYN_GET(_var)
+#define HTT_STATS_PHY_RESET_RXGAINCAL6G_DYN_SET(_var, _val) \
+    do { \
+        HTT_CHECK_SET_VAL(HTT_STATS_PHY_RESET_RXGAINCAL6G_DYN, _val); \
+        ((_var) |= ((_val) << HTT_STATS_PHY_RESET_RXGAINCAL6G_DYN_S)); \
+    } while (0)
+
+#define HTT_STATS_PHY_RESET_CALDATASOURCE_FAIL_M 0x04000000
+#define HTT_STATS_PHY_RESET_CALDATASOURCE_FAIL_S 26
+#define HTT_STATS_PHY_RESET_CALDATASOURCE_FAIL_GET(_var) \
+    (((_var) & HTT_STATS_PHY_RESET_CALDATASOURCE_FAIL_M) >> \
+     HTT_STATS_PHY_RESET_CALDATASOURCE_FAIL_S)
+/* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_PHY_RESET_STATS_CALDATASOURCE_FAIL_GET(_var) \
+    HTT_STATS_PHY_RESET_CALDATASOURCE_FAIL_GET(_var)
+#define HTT_STATS_PHY_RESET_CALDATASOURCE_FAIL_SET(_var, _val) \
+    do { \
+        HTT_CHECK_SET_VAL(HTT_STATS_PHY_RESET_CALDATASOURCE_FAIL, _val); \
+        ((_var) |= ((_val) << HTT_STATS_PHY_RESET_CALDATASOURCE_FAIL_S)); \
+    } while (0)
+
+
 #define HTT_STATS_PHY_RESET_GLUT_LINEARITY_M 0x000000FF
 #define HTT_STATS_PHY_RESET_GLUT_LINEARITY_S 0
 #define HTT_STATS_PHY_RESET_GLUT_LINEARITY_GET(_var) \
@@ -12897,7 +13038,17 @@ typedef struct {
                      aoacal5G:1,
                      aoacal6G:1,
                      XTAL_from_OTP:1,
-                     rsvd1:15;
+                     tpccal2GFPC_dyn:1,
+                     tpccal2GOPC_dyn:1,
+                     tpccal5GFPC_dyn:1,
+                     tpccal5GOPC_dyn:1,
+                     tpccal6GFPC_dyn:1,
+                     tpccal6GOPC_dyn:1,
+                     rxgaincal2G_dyn:1,
+                     rxgaincal5G_dyn:1,
+                     rxgaincal6G_dyn:1,
+                     CalDataSource_fail:1,
+                     rsvd1:5;
         };
     };
     /** Below union lets us know of any non-linearity in plut/glut
@@ -13936,6 +14087,25 @@ typedef struct {
     /* Miscellaneous params */
 
     A_UINT32 bdReadRsp;
+
+    /* dword_bdfDynStats
+     * BIT [0]       :- isbdf2G_dyn
+     * BIT [1]       :- isbdf5G_dyn
+     * BIT [2]       :- isbdf6G_dyn
+     * BIT [4 : 3]   :- isDynSwitchOn
+     * BIT [31 : 5]  :- rsvd6
+     */
+    union {
+        A_UINT32 dword_bdfDynStats;
+        struct {
+            A_UINT32
+                isbdf2G_dyn:    1,
+                isbdf5G_dyn:    1,
+                isbdf6G_dyn:    1,
+                isDynSwitchOn:  2,
+                rsvd6:         27;
+        };
+    };
 } htt_stats_ftm_tlv;
 
 #define HTT_STATS_FTM_TX_PARAMS_XTALCAL_GAIN_IDX_GET(word) \
@@ -13984,6 +14154,26 @@ typedef struct {
     (((word) >> 0) & 0xff)
 #define HTT_STATS_FTM_RXGAINCALPARAMS_RXGAINCAL_REFISS_GET(word) \
     (((word) >> 0) & 0xff)
+
+#define HTT_STATS_FTM_BDFDYNSTATS_ISBDF2G_DYN_GET(word) \
+    (((word) >> 0) & 0x1)
+#define HTT_STATS_FTM_ISBDF2G_DYN_GET(word) \
+    HTT_STATS_FTM_BDFDYNSTATS_ISBDF2G_DYN_GET(word)
+
+#define HTT_STATS_FTM_BDFDYNSTATS_ISBDF5G_DYN_GET(word) \
+    (((word) >> 1) & 0x1)
+#define HTT_STATS_FTM_ISBDF5G_DYN_GET(word) \
+    HTT_STATS_FTM_BDFDYNSTATS_ISBDF5G_DYN_GET(word)
+
+#define HTT_STATS_FTM_BDFDYNSTATS_ISBDF6G_DYN_GET(word) \
+    (((word) >> 2) & 0x1)
+#define HTT_STATS_FTM_ISBDF6G_DYN_GET(word) \
+    HTT_STATS_FTM_BDFDYNSTATS_ISBDF6G_DYN_GET(word)
+
+#define HTT_STATS_FTM_BDFDYNSTATS_ISDYNSWITCHON_GET(word) \
+    (((word) >> 3) & 0x3)
+#define HTT_STATS_FTM_ISDYNSWITCHON_GET(word) \
+    HTT_STATS_FTM_BDFDYNSTATS_ISDYNSWITCHON_GET(word)
 
 typedef struct {
     union {
@@ -17275,46 +17465,64 @@ typedef struct {
 
 #define HTT_STATS_REGDB_REG_RULE_GET_START_FREQ(word) \
     HTT_STATS_GET_FIELD(0xFFFF, 0, (word))
+#define HTT_STATS_REGDB_REG_RULE_START_FREQ_GET(word) \
+    HTT_STATS_REGDB_REG_RULE_GET_START_FREQ(word)
 #define HTT_STATS_REGDB_REG_RULE_SET_START_FREQ(word, value) \
     HTT_STATS_SET_FIELD(0xFFFF, 0, (word), (value))
 
 #define HTT_STATS_REGDB_REG_RULE_GET_END_FREQ(word) \
     HTT_STATS_GET_FIELD(0xFFFF0000, 16, (word))
+#define HTT_STATS_REGDB_REG_RULE_END_FREQ_GET(word) \
+    HTT_STATS_REGDB_REG_RULE_GET_END_FREQ(word)
 #define HTT_STATS_REGDB_REG_RULE_SET_END_FREQ(word, value) \
     HTT_STATS_SET_FIELD(0xFFFF0000, 16, (word), (value))
 
 #define HTT_STATS_REGDB_REG_RULE_GET_MAX_BW(word) \
     HTT_STATS_GET_FIELD(0xFFFF, 0, (word))
+#define HTT_STATS_REGDB_REG_RULE_MAX_BW_GET(word) \
+    HTT_STATS_REGDB_REG_RULE_GET_MAX_BW(word)
 #define HTT_STATS_REGDB_REG_RULE_SET_MAX_BW(word, value) \
     HTT_STATS_SET_FIELD(0xFFFF, 0, (word), (value))
 
 #define HTT_STATS_REGDB_REG_RULE_GET_REG_POWER(word) \
     HTT_STATS_GET_FIELD(0xFF0000, 16, (word))
+#define HTT_STATS_REGDB_REG_RULE_REG_POWER_GET(word) \
+    HTT_STATS_REGDB_REG_RULE_GET_REG_POWER(word)
 #define HTT_STATS_REGDB_REG_RULE_SET_REG_POWER(word, value) \
     HTT_STATS_SET_FIELD(0xFF0000, 16, (word), (value))
 
 #define HTT_STATS_REGDB_REG_RULE_GET_ANT_GAIN(word) \
     HTT_STATS_GET_FIELD(0xFF000000, 24, (word))
+#define HTT_STATS_REGDB_REG_RULE_ANT_GAIN_GET(word) \
+    HTT_STATS_REGDB_REG_RULE_GET_ANT_GAIN(word)
 #define HTT_STATS_REGDB_REG_RULE_SET_ANT_GAIN(word, value) \
     HTT_STATS_SET_FIELD(0xFF000000, 24, (word), (value))
 
 #define HTT_STATS_REGDB_REG_RULE_GET_FLAGS(word) \
     HTT_STATS_GET_FIELD(0xFFFF, 0, (word))
+#define HTT_STATS_REGDB_REG_RULE_FLAGS_GET(word) \
+    HTT_STATS_REGDB_REG_RULE_GET_FLAGS(word)
 #define HTT_STATS_REGDB_REG_RULE_SET_FLAGS(word, value) \
     HTT_STATS_SET_FIELD(0xFFFF, 0, (word), (value))
 
 #define HTT_STATS_REGDB_REG_RULE_GET_CTL_REGION(word) \
     HTT_STATS_GET_FIELD(0xFF0000, 16, (word))
+#define HTT_STATS_REGDB_REG_RULE_CTL_REGION_GET(word) \
+    HTT_STATS_REGDB_REG_RULE_GET_CTL_REGION(word)
 #define HTT_STATS_REGDB_REG_RULE_SET_CTL_REGION(word, value) \
     HTT_STATS_SET_FIELD(0xFF0000, 16, (word), (value))
 
 #define HTT_STATS_REGDB_REG_RULE_GET_IS_PSD(word) \
     HTT_STATS_GET_FIELD(0x1, 0, (word))
+#define HTT_STATS_REGDB_REG_RULE_IS_PSD_GET(word) \
+    HTT_STATS_REGDB_REG_RULE_GET_IS_PSD(word)
 #define HTT_STATS_REGDB_REG_RULE_SET_IS_PSD(word, value) \
     HTT_STATS_SET_FIELD(0x1, 0, (word), (value))
 
 #define HTT_STATS_REGDB_REG_RULE_GET_PSD_POWER(word) \
     HTT_STATS_GET_FIELD(0xFFFF0000, 16, (word))
+#define HTT_STATS_REGDB_REG_RULE_PSD_POWER_GET(word) \
+    HTT_STATS_REGDB_REG_RULE_GET_PSD_POWER(word)
 #define HTT_STATS_REGDB_REG_RULE_SET_PSD_POWER(word, value) \
     HTT_STATS_SET_FIELD(0xFFFF0000, 16, (word), (value))
 
@@ -17540,6 +17748,8 @@ typedef struct {
 #define HTT_STATS_REG_FREQ_POWER_PAIR_GET_FREQ_VALUE(word) \
     HTT_STATS_GET_FIELD(0xFFFF, 0, (word))
 /* provide alias macros that use preferred naming convention */
+#define HTT_STATS_REG_FREQ_POWER_PAIR_FREQ_GET(word) \
+    HTT_STATS_REG_FREQ_POWER_PAIR_GET_FREQ_VALUE(word)
 #define HTT_STATS_REG_6G_CH_PWR_INFO_TX_POWER_FREQ_PAIR_FREQ_GET(word) \
     HTT_STATS_REG_FREQ_POWER_PAIR_GET_FREQ_VALUE(word)
 #define HTT_STATS_REG_6G_CH_PWR_INFO_PSD_POWER_FREQ_PAIR_FREQ_GET(word) \
@@ -17552,6 +17762,8 @@ typedef struct {
 #define HTT_STATS_REG_FREQ_POWER_PAIR_GET_POWER_VALUE(word) \
     HTT_STATS_GET_FIELD(0xFFFF0000, 16, (word))
 /* provide alias macros that use preferred naming convention */
+#define HTT_STATS_REG_FREQ_POWER_PAIR_POWER_GET(word) \
+    HTT_STATS_REG_FREQ_POWER_PAIR_GET_POWER_VALUE(word)
 #define HTT_STATS_REG_6G_CH_PWR_INFO_TX_POWER_FREQ_PAIR_POWER_GET(word) \
     HTT_STATS_REG_FREQ_POWER_PAIR_GET_POWER_VALUE(word)
 #define HTT_STATS_REG_6G_CH_PWR_INFO_PSD_POWER_FREQ_PAIR_POWER_GET(word) \
@@ -18106,6 +18318,8 @@ typedef struct {
     (((_var) & HTT_STATS_WHAL_SELFGEN_PKT_TYPE_M) >> \
      HTT_STATS_WHAL_SELFGEN_PKT_TYPE_S)
 /* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_WHAL_SELFGEN_RESP_FRAME_ENTRY_PKT_TYPE_GET(_var) \
+    HTT_STATS_WHAL_SELFGEN_PKT_TYPE_GET(_var)
 #define HTT_STATS_TX_SELFGEN_RESP_FRAME_STATS_FRAME_DATA_PKT_TYPE_GET(_var) \
     HTT_STATS_WHAL_SELFGEN_PKT_TYPE_GET(_var)
 #define HTT_STATS_WHAL_SELFGEN_PKT_TYPE_SET(_var, _val) \
@@ -18118,6 +18332,8 @@ typedef struct {
     (((_var) & HTT_STATS_WHAL_SELFGEN_NSS_M) >> \
      HTT_STATS_WHAL_SELFGEN_NSS_S)
 /* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_WHAL_SELFGEN_RESP_FRAME_ENTRY_NSS_GET(_var) \
+    HTT_STATS_WHAL_SELFGEN_NSS_GET(_var)
 #define HTT_STATS_TX_SELFGEN_RESP_FRAME_STATS_FRAME_DATA_NSS_GET(_var) \
     HTT_STATS_WHAL_SELFGEN_NSS_GET(_var)
 #define HTT_STATS_WHAL_SELFGEN_NSS_SET(_var, _val) \
@@ -18130,6 +18346,8 @@ typedef struct {
     (((_var) & HTT_STATS_WHAL_SELFGEN_RATE_MCS_M) >> \
      HTT_STATS_WHAL_SELFGEN_RATE_MCS_S)
 /* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_WHAL_SELFGEN_RESP_FRAME_ENTRY_RATE_MCS_GET(_var) \
+    HTT_STATS_WHAL_SELFGEN_RATE_MCS_GET(_var)
 #define HTT_STATS_TX_SELFGEN_RESP_FRAME_STATS_FRAME_DATA_RATE_MCS_GET(_var) \
     HTT_STATS_WHAL_SELFGEN_RATE_MCS_GET(_var)
 #define HTT_STATS_WHAL_SELFGEN_RATE_MCS_SET(_var, _val) \
@@ -18142,6 +18360,8 @@ typedef struct {
     (((_var) & HTT_STATS_WHAL_SELFGEN_BANDWIDTH_M) >> \
      HTT_STATS_WHAL_SELFGEN_BANDWIDTH_S)
 /* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_WHAL_SELFGEN_RESP_FRAME_ENTRY_BANDWIDTH_GET(_var) \
+    HTT_STATS_WHAL_SELFGEN_BANDWIDTH_GET(_var)
 #define HTT_STATS_TX_SELFGEN_RESP_FRAME_STATS_FRAME_DATA_BANDWIDTH_GET(_var) \
     HTT_STATS_WHAL_SELFGEN_BANDWIDTH_GET(_var)
 #define HTT_STATS_WHAL_SELFGEN_BANDWIDTH_SET(_var, _val) \
@@ -18154,6 +18374,8 @@ typedef struct {
     (((_var) & HTT_STATS_WHAL_SELFGEN_CHAIN_MASK_M) >> \
      HTT_STATS_WHAL_SELFGEN_CHAIN_MASK_S)
 /* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_WHAL_SELFGEN_RESP_FRAME_ENTRY_CHAIN_MASK_GET(_var) \
+    HTT_STATS_WHAL_SELFGEN_CHAIN_MASK_GET(_var)
 #define HTT_STATS_TX_SELFGEN_RESP_FRAME_STATS_FRAME_DATA_CHAIN_MASK_GET(_var) \
     HTT_STATS_WHAL_SELFGEN_CHAIN_MASK_GET(_var)
 #define HTT_STATS_WHAL_SELFGEN_CHAIN_MASK_SET(_var, _val) \
@@ -18166,6 +18388,8 @@ typedef struct {
     (((_var) & HTT_STATS_WHAL_SELFGEN_ALT_CHAIN_MASK_M) >> \
      HTT_STATS_WHAL_SELFGEN_ALT_CHAIN_MASK_S)
 /* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_WHAL_SELFGEN_RESP_FRAME_ENTRY_ALT_CHAIN_MASK_GET(_var) \
+    HTT_STATS_WHAL_SELFGEN_ALT_CHAIN_MASK_GET(_var)
 #define HTT_STATS_TX_SELFGEN_RESP_FRAME_STATS_FRAME_DATA_ALT_CHAIN_MASK_GET(_var) \
     HTT_STATS_WHAL_SELFGEN_ALT_CHAIN_MASK_GET(_var)
 #define HTT_STATS_WHAL_SELFGEN_ALT_CHAIN_MASK_SET(_var, _val) \
@@ -18188,6 +18412,8 @@ typedef struct {
     (((_var) & HTT_STATS_WHAL_SELFGEN_TX_PWR_M) >> \
      HTT_STATS_WHAL_SELFGEN_TX_PWR_S)
 /* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_WHAL_SELFGEN_RESP_FRAME_ENTRY_TX_PWR_GET(_var) \
+    HTT_STATS_WHAL_SELFGEN_TX_PWR_GET(_var)
 #define HTT_STATS_TX_SELFGEN_RESP_FRAME_STATS_FRAME_DATA_TX_PWR_GET(_var) \
     HTT_STATS_WHAL_SELFGEN_TX_PWR_GET(_var)
 #define HTT_STATS_WHAL_SELFGEN_TX_PWR_SET(_var, _val) \
@@ -18200,6 +18426,8 @@ typedef struct {
     (((_var) & HTT_STATS_WHAL_SELFGEN_TX_PWR_1_M) >> \
      HTT_STATS_WHAL_SELFGEN_TX_PWR_1_S)
 /* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_WHAL_SELFGEN_RESP_FRAME_ENTRY_TX_PWR_1_GET(_var) \
+    HTT_STATS_WHAL_SELFGEN_TX_PWR_1_GET(_var)
 #define HTT_STATS_TX_SELFGEN_RESP_FRAME_STATS_FRAME_DATA_TX_PWR_1_GET(_var) \
     HTT_STATS_WHAL_SELFGEN_TX_PWR_1_GET(_var)
 #define HTT_STATS_WHAL_SELFGEN_TX_PWR_1_SET(_var, _val) \
@@ -18212,6 +18440,8 @@ typedef struct {
     (((_var) & HTT_STATS_WHAL_SELFGEN_ALT_TX_PWR_M) >> \
      HTT_STATS_WHAL_SELFGEN_ALT_TX_PWR_S)
 /* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_WHAL_SELFGEN_RESP_FRAME_ENTRY_ALT_TX_PWR_GET(_var) \
+    HTT_STATS_WHAL_SELFGEN_ALT_TX_PWR_GET(_var)
 #define HTT_STATS_TX_SELFGEN_RESP_FRAME_STATS_FRAME_DATA_ALT_TX_PWR_GET(_var) \
     HTT_STATS_WHAL_SELFGEN_ALT_TX_PWR_GET(_var)
 #define HTT_STATS_WHAL_SELFGEN_ALT_TX_PWR_SET(_var, _val) \
@@ -18224,6 +18454,8 @@ typedef struct {
     (((_var) & HTT_STATS_WHAL_SELFGEN_ALT_TX_PWR_1_M) >> \
      HTT_STATS_WHAL_SELFGEN_ALT_TX_PWR_1_S)
 /* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_WHAL_SELFGEN_RESP_FRAME_ENTRY_ALT_TX_PWR_1_GET(_var) \
+    HTT_STATS_WHAL_SELFGEN_ALT_TX_PWR_1_GET(_var)
 #define HTT_STATS_TX_SELFGEN_RESP_FRAME_STATS_FRAME_DATA_ALT_TX_PWR_1_GET(_var) \
     HTT_STATS_WHAL_SELFGEN_ALT_TX_PWR_1_GET(_var)
 #define HTT_STATS_WHAL_SELFGEN_ALT_TX_PWR_1_SET(_var, _val) \
@@ -18475,6 +18707,8 @@ typedef struct {
     (((_var) & HTT_STATS_PHY_DPD_DEBUG_PARAMS_TRAINING_POWER_DB8_M) >> \
      HTT_STATS_PHY_DPD_DEBUG_PARAMS_TRAINING_POWER_DB8_S)
 /* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_PHY_DPD_DEBUG_PARAMS_V1_DPD_TRAINING_POWER_DB8_GET(_var) \
+    HTT_STATS_PHY_DPD_DEBUG_PARAMS_TRAINING_POWER_DB8_GET(_var)
 #define HTT_STATS_PHY_DPD_DEBUG_CHAIN_V1_DPD_DEBUG_PARAMS_DPD_TRAINING_POWER_DB8_GET(_var) \
     HTT_STATS_PHY_DPD_DEBUG_PARAMS_TRAINING_POWER_DB8_GET(_var)
 #define HTT_STATS_PHY_DPD_DEBUG_PARAMS_TRAINING_POWER_DB8_SET(_var, _val) \
@@ -18487,6 +18721,8 @@ typedef struct {
     (((_var) & HTT_STATS_PHY_DPD_DEBUG_PARAMS_OUT_SQ_M) >> \
      HTT_STATS_PHY_DPD_DEBUG_PARAMS_OUT_SQ_S)
 /* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_PHY_DPD_DEBUG_PARAMS_V1_DPD_OUT_SQ_GET(_var) \
+    HTT_STATS_PHY_DPD_DEBUG_PARAMS_OUT_SQ_GET(_var)
 #define HTT_STATS_PHY_DPD_DEBUG_CHAIN_V1_DPD_DEBUG_PARAMS_DPD_OUT_SQ_GET(_var) \
     HTT_STATS_PHY_DPD_DEBUG_PARAMS_OUT_SQ_GET(_var)
 #define HTT_STATS_PHY_DPD_DEBUG_PARAMS_OUT_SQ_SET(_var, _val) \
@@ -18499,6 +18735,8 @@ typedef struct {
     (((_var) & HTT_STATS_PHY_DPD_DEBUG_PARAMS_STATE_M) >> \
      HTT_STATS_PHY_DPD_DEBUG_PARAMS_STATE_S)
 /* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_PHY_DPD_DEBUG_PARAMS_V1_DPD_STATE_GET(_var) \
+    HTT_STATS_PHY_DPD_DEBUG_PARAMS_STATE_GET(_var)
 #define HTT_STATS_PHY_DPD_DEBUG_CHAIN_V1_DPD_DEBUG_PARAMS_DPD_STATE_GET(_var) \
     HTT_STATS_PHY_DPD_DEBUG_PARAMS_STATE_GET(_var)
 #define HTT_STATS_PHY_DPD_DEBUG_PARAMS_STATE_SET(_var, _val) \
@@ -18511,6 +18749,8 @@ typedef struct {
     (((_var) & HTT_STATS_PHY_DPD_DEBUG_PARAMS_IN_GLUT_M) >> \
      HTT_STATS_PHY_DPD_DEBUG_PARAMS_IN_GLUT_S)
 /* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_PHY_DPD_DEBUG_PARAMS_V1_DPD_IN_GLUT_GET(_var) \
+    HTT_STATS_PHY_DPD_DEBUG_PARAMS_IN_GLUT_GET(_var)
 #define HTT_STATS_PHY_DPD_DEBUG_CHAIN_V1_DPD_DEBUG_PARAMS_DPD_IN_GLUT_GET(_var) \
     HTT_STATS_PHY_DPD_DEBUG_PARAMS_IN_GLUT_GET(_var)
 #define HTT_STATS_PHY_DPD_DEBUG_PARAMS_IN_GLUT_SET(_var, _val) \
@@ -18523,6 +18763,8 @@ typedef struct {
     (((_var) & HTT_STATS_PHY_DPD_DEBUG_PARAMS_IN_TX_GAIN_M) >> \
      HTT_STATS_PHY_DPD_DEBUG_PARAMS_IN_TX_GAIN_S)
 /* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_PHY_DPD_DEBUG_PARAMS_V1_DPD_IN_TX_GAIN_GET(_var) \
+    HTT_STATS_PHY_DPD_DEBUG_PARAMS_IN_TX_GAIN_GET(_var)
 #define HTT_STATS_PHY_DPD_DEBUG_CHAIN_V1_DPD_DEBUG_PARAMS_DPD_IN_TX_GAIN_GET(_var) \
     HTT_STATS_PHY_DPD_DEBUG_PARAMS_IN_TX_GAIN_GET(_var)
 #define HTT_STATS_PHY_DPD_DEBUG_PARAMS_IN_TX_GAIN_SET(_var, _val) \
@@ -18535,6 +18777,8 @@ typedef struct {
     (((_var) & HTT_STATS_PHY_DPD_DEBUG_PARAMS_OUT_TRAIN_DAC_GAIN_M) >> \
      HTT_STATS_PHY_DPD_DEBUG_PARAMS_OUT_TRAIN_DAC_GAIN_S)
 /* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_PHY_DPD_DEBUG_PARAMS_V1_DPD_OUT_TRAIN_DAC_GAIN_GET(_var) \
+    HTT_STATS_PHY_DPD_DEBUG_PARAMS_OUT_TRAIN_DAC_GAIN_GET(_var)
 #define HTT_STATS_PHY_DPD_DEBUG_CHAIN_V1_DPD_DEBUG_PARAMS_DPD_OUT_TRAIN_DAC_GAIN_GET(_var) \
     HTT_STATS_PHY_DPD_DEBUG_PARAMS_OUT_TRAIN_DAC_GAIN_GET(_var)
 #define HTT_STATS_PHY_DPD_DEBUG_PARAMS_OUT_TRAIN_DAC_GAIN_SET(_var, _val) \
@@ -18547,6 +18791,8 @@ typedef struct {
     (((_var) & HTT_STATS_PHY_DPD_DEBUG_PARAMS_IN_GC_M) >> \
      HTT_STATS_PHY_DPD_DEBUG_PARAMS_IN_GC_S)
 /* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_PHY_DPD_DEBUG_PARAMS_V1_DPD_IN_GC_GET(_var) \
+    HTT_STATS_PHY_DPD_DEBUG_PARAMS_IN_GC_GET(_var)
 #define HTT_STATS_PHY_DPD_DEBUG_CHAIN_V1_DPD_DEBUG_PARAMS_DPD_IN_GC_GET(_var) \
     HTT_STATS_PHY_DPD_DEBUG_PARAMS_IN_GC_GET(_var)
 
@@ -18560,6 +18806,8 @@ typedef struct {
     (((_var) & HTT_STATS_PHY_DPD_DEBUG_PARAMS_OUT_SQ_IDX_M) >> \
      HTT_STATS_PHY_DPD_DEBUG_PARAMS_OUT_SQ_IDX_S)
 /* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_PHY_DPD_DEBUG_PARAMS_V1_DPD_OUT_SQ_IDX_GET(_var) \
+    HTT_STATS_PHY_DPD_DEBUG_PARAMS_OUT_SQ_IDX_GET(_var)
 #define HTT_STATS_PHY_DPD_DEBUG_CHAIN_V1_DPD_DEBUG_PARAMS_DPD_OUT_SQ_IDX_GET(_var) \
     HTT_STATS_PHY_DPD_DEBUG_PARAMS_OUT_SQ_IDX_GET(_var)
 #define HTT_STATS_PHY_DPD_DEBUG_PARAMS_OUT_SQ_IDX_SET(_var, _val) \
@@ -18572,6 +18820,8 @@ typedef struct {
     (((_var) & HTT_STATS_PHY_DPD_DEBUG_PARAMS_OUT_TRAIN_RX_GAIN_IDX_M) >> \
      HTT_STATS_PHY_DPD_DEBUG_PARAMS_OUT_TRAIN_RX_GAIN_IDX_S)
 /* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_PHY_DPD_DEBUG_PARAMS_V1_DPD_OUT_TRAIN_RX_GAIN_IDX_GET(_var) \
+    HTT_STATS_PHY_DPD_DEBUG_PARAMS_OUT_TRAIN_RX_GAIN_IDX_GET(_var)
 #define HTT_STATS_PHY_DPD_DEBUG_CHAIN_V1_DPD_DEBUG_PARAMS_DPD_OUT_TRAIN_RX_GAIN_IDX_GET(_var) \
     HTT_STATS_PHY_DPD_DEBUG_PARAMS_OUT_TRAIN_RX_GAIN_IDX_GET(_var)
 #define HTT_STATS_PHY_DPD_DEBUG_PARAMS_OUT_TRAIN_RX_GAIN_IDX_SET(_var, _val) \
@@ -18584,6 +18834,8 @@ typedef struct {
     (((_var) & HTT_STATS_PHY_DPD_DEBUG_PARAMS_IN_KERNEL_SEL_M) >> \
      HTT_STATS_PHY_DPD_DEBUG_PARAMS_IN_KERNEL_SEL_S)
 /* provide alias macro that uses preferred naming convention */
+#define HTT_STATS_PHY_DPD_DEBUG_PARAMS_V1_DPD_IN_KERNEL_SEL_GET(_var) \
+    HTT_STATS_PHY_DPD_DEBUG_PARAMS_IN_KERNEL_SEL_GET(_var)
 #define HTT_STATS_PHY_DPD_DEBUG_CHAIN_V1_DPD_DEBUG_PARAMS_DPD_IN_KERNEL_SEL_GET(_var) \
     HTT_STATS_PHY_DPD_DEBUG_PARAMS_IN_KERNEL_SEL_GET(_var)
 #define HTT_STATS_PHY_DPD_DEBUG_PARAMS_IN_KERNEL_SEL_SET(_var, _val) \
