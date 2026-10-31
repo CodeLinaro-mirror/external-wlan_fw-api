@@ -900,6 +900,12 @@ typedef  enum  {
      */
     WMI_SERVICE_RSSI_DBADD_EWMA_MAXNF = 528,
 
+    /*
+     * Indicates FW supports NAN ranging in standard mode
+     * (supplicant-based NAN architecture model)
+     */
+    WMI_SERVICE_NAN_RANGING_STANDARD_MODE_SUPPORT = 534,
+
 
     WMI_MAX_EXT2_SERVICE
 
