@@ -11114,6 +11114,9 @@ typedef enum {
      * 1 - L3_valid check disabled (frames not dropped on L3_valid=false)
      */
     WMI_PDEV_PARAM_ENABLE_OFFLD_L3_VALID_CHECK,
+
+    /** Parameter to enable/disable NAN power save **/
+    WMI_PDEV_PARAM_NAN_PS_CONFIG,
 } WMI_PDEV_PARAM;
 
 #define WMI_PDEV_ONLY_BSR_TRIG_IS_ENABLED(trig_type) WMI_GET_BITS(trig_type, 0, 1)
