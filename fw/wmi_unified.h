@@ -1894,6 +1894,8 @@ typedef enum {
 
     /* WMI commands specific to TDMA */
     WMI_TDMA_SCHEDULE_REQUEST_CMDID = WMI_CMD_GRP_START_ID(WMI_GRP_TDMA),
+    WMI_TDMA_SEQ_STATIC_CFG_CMDID,
+    WMI_TDMA_SEQ_DYNAMIC_CFG_CMDID,
 
     /* WMI commands specific to manually-triggered UL */
     /** WMI Command to set Manual SU UL OFDMA trigger parameters */
@@ -32418,6 +32420,8 @@ typedef enum {
     WMI_PEER_TID_CONFIG_ACK,
     /** Do not expect ACK for the TID */
     WMI_PEER_TID_CONFIG_NOACK,
+    /** Expect delayed ACK for the TID */
+    WMI_PEER_TID_CONFIG_DELAYED_ACK,
 } WMI_PEER_TID_CONFIG_ACK_POLICY;
 
 /**
@@ -45551,6 +45555,8 @@ static INLINE A_UINT8 *wmi_id_to_name(A_UINT32 wmi_command)
         WMI_RETURN_STRING(WMI_VDEV_SET_TWT_EDCA_PARAMS_CMDID); /* XPAN TWT */
         WMI_RETURN_STRING(WMI_ESL_EGID_CMDID);
         WMI_RETURN_STRING(WMI_TDMA_SCHEDULE_REQUEST_CMDID);
+        WMI_RETURN_STRING(WMI_TDMA_SEQ_STATIC_CFG_CMDID);
+        WMI_RETURN_STRING(WMI_TDMA_SEQ_DYNAMIC_CFG_CMDID);
         WMI_RETURN_STRING(WMI_HPA_CMDID);
         WMI_RETURN_STRING(WMI_PDEV_SET_TGTR2P_TABLE_CMDID); /* To set target rate to power table */
         WMI_RETURN_STRING(WMI_MLO_VDEV_GET_LINK_INFO_CMDID);
@@ -56463,6 +56469,78 @@ typedef struct {
      */
     A_UINT32 ecwmax[WMI_AC_MAX];
 } wmi_tdma_schedule_request_cmd_fixed_param;
+
+/** TDMA fixed packet sequence **/
+
+#define WMI_TDMA_SEQ_MAX_SLOTS     8
+#define WMI_TDMA_SEQ_MAX_PEERS     32
+#define WMI_TDMA_SEQ_PARAM_INVALID 0xFFFFFFFF /* field not set, FW decides */
+
+/* bit positions in feature_bitmap */
+typedef enum {
+    /* audio fixed packet sequence */
+    WMI_TDMA_SEQ_FEATURE_AUDIO_CONF         = 0,
+
+    WMI_TDMA_SEQ_FEATURE_TDMA_DL_BCAST_MDSB = 1,
+
+} WMI_TDMA_SEQ_FEATURE;
+
+typedef struct {
+    A_UINT32 tlv_header; /** TLV tag and len; tag equals WMITLV_TAG_STRUC_wmi_tdma_seq_static_cfg_cmd_fixed_param */
+    A_UINT32 pdev_id;
+    A_UINT32 tdma_cycle_dur_us;  /* one TXOP, e.g. 4000 */
+    A_UINT32 feature_flag;       /* WMI_TDMA_SEQ_FEATURE */
+/*
+ * This TLV is followed by:
+ *   wmi_tdma_seq_slot_cfg slots[];
+ */
+} wmi_tdma_seq_static_cfg_cmd_fixed_param;
+
+typedef struct {
+    A_UINT32 tlv_header; /** TLV tag and len; tag equals WMITLV_TAG_STRUC_wmi_tdma_seq_slot_cfg */
+    A_UINT32 seq_idx;        /* execution order in the TXOP */
+    A_UINT32 tx_mode;        /* SCHED_TX_MODE */
+    A_UINT32 max_peers;      /* max users in this slot */
+    /* per_seq_dur_us:
+     * airtime for this slot; slot is skipped if it cannot finish in time
+     */
+    A_UINT32 per_seq_dur_us;
+    A_UINT32 ack_policy;     /* WMI_PEER_TID_CONFIG_ACK_POLICY */
+} wmi_tdma_seq_slot_cfg;
+
+typedef struct {
+    A_UINT32 tlv_header; /** TLV tag and len; tag equals WMITLV_TAG_STRUC_wmi_tdma_seq_dynamic_cfg_cmd_fixed_param */
+    A_UINT32 pdev_id;
+    A_UINT32 tdma_cycle_loop_cnt; /* 0 = run until STOP */
+    A_UINT32 start_tsf_low;       /* START/RESUME; 0/0 = next TXOP boundary */
+    A_UINT32 start_tsf_high;
+/*
+ * This TLV is followed by:
+ *   wmi_tdma_seq_peer_cfg peers[num_peers];
+ */
+} wmi_tdma_seq_dynamic_cfg_cmd_fixed_param;
+
+typedef struct {
+    A_UINT32 ru_idx;  /* RU index; WMI_TDMA_SEQ_PARAM_INVALID = FW decides */
+    A_UINT32 ru_size; /* HTT_PPDU_STATS_RU_SIZE encoding (0 = RU_26) */
+    A_UINT32 reserved[2];    /* for future use when needed */
+} wmi_tdma_seq_ru_alloc;
+
+typedef struct {
+    A_UINT32 tlv_header; /** TLV tag and len; tag equals WMITLV_TAG_STRUC_wmi_tdma_seq_peer_cfg */
+    wmi_mac_addr peer_macaddr;
+    A_UINT32 seq_idx;
+    A_UINT32 ac; /* wmi_traffic_ac (0 = WMI_AC_VO) */
+    wmi_tdma_seq_ru_alloc ru_alloc;
+    /* per_peer_dur_us:
+     * SU max PPDU airtime; WMI_TDMA_SEQ_PARAM_INVALID = per_peer_dur_us
+     */
+    A_UINT32 per_peer_dur_us;
+    /* ratecode:
+     * per peer rate, holds a WMI_ASSEMBLE_RATECODE_V1 value
+     */
+    A_UINT32 ratecode;
+} wmi_tdma_seq_peer_cfg;
 
 typedef struct {
     A_UINT32 tlv_header; /* TLV tag and len; tag equals WMITLV_TAG_STRUC_wmi_pdev_set_tgtr2p_table _fixed_param */
