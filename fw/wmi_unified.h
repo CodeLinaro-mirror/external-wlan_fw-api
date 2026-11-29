@@ -47277,6 +47277,18 @@ typedef struct {
 #define WLM_FLAGS_PS_SET_ULL_FORCED_MLMR_DISABLE(flag, val) WMI_SET_BITS(flag, 24, 1, val)
 #define WLM_FLAGS_PS_IS_ULL_FORCED_EMLSR_DISABLED(flag)      WMI_GET_BITS(flag, 25, 1)
 #define WLM_FLAGS_PS_SET_ULL_FORCED_EMLSR_DISABLE(flag, val) WMI_SET_BITS(flag, 25, 1, val)
+/*
+ * bit 26: WLM_FLAGS_PCIE_ENABLE_ULL_FW_VOTE
+ * When this bit is 0 (default) and latency_level=WMI_WLM_LL_ULTRA_LOW, FW uses
+ * VOTING_OWNER_HW instead of VOTING_OWNER_FW in wlan_tx_ilp_traffic_event(),
+ * preventing the 3ms idle timer from being armed and suppressing PCIe LP thrash
+ * at low throughput (BNCOREDEV-3823).  Host sets this bit to keep the FW SW
+ * vote (VOTING_OWNER_FW) in ULL mode.
+ */
+#define WLM_FLAGS_PCIE_ENABLE_ULL_FW_VOTE                      1
+#define WLM_FLAGS_PCIE_IS_ULL_FW_VOTE_ENABLED(flag)        WMI_GET_BITS(flag, 26, 1)
+#define WLM_FLAGS_PCIE_SET_ULL_FW_VOTE_ENABLE(flag, val)   WMI_SET_BITS(flag, 26, 1, val)
+
 #define WLM_FLAGS_SET_FORCE_DEFAULT_LATENCY(flag, val)    WMI_SET_BITS(flag, 0, 1, val)
 #define WLM_FLAGS_GET_FORCE_DEFAULT_LATENCY(flag)         WMI_GET_BITS(flag, 0, 1)
 
