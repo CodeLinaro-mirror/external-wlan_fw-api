@@ -2243,6 +2243,10 @@ typedef struct {
      * BIT 19      :- flag showing whether PPDU is transmitted with NPCA enabled
      * BIT 20      :- mcs_ext: 5th bit (MSb) of MCS, extends the above 4-bit
      *                mcs field to create a 5-bit MCS value
+     * BIT 21      :- is_ueqm: flag whether this rate uses unequal modulation
+     *                (i.e. the spatial streams have different MCS)
+     * BIT [29:22] :- ueqm_sub_idx: which unequal modulation was used
+     *                (relevant if is_ueqm is set)
      */
     A_UINT32 punc_pattern_bitmap: 16,
              extra_eht_ltf:        1,
@@ -2250,7 +2254,9 @@ typedef struct {
              is_2xldpc:            1,
              is_npca_enabled:      1,
              mcs_ext:              1,
-             reserved4:           11;
+             is_ueqm:              1,
+             ueqm_sub_idx:         8,
+             reserved4:            2;
 } htt_ppdu_stats_user_rate_tlv;
 
 #define HTT_PPDU_STATS_USR_RATE_VALID_M     0x80000000
