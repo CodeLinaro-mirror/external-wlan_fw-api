@@ -292,9 +292,10 @@
  * 3.162 Add phy_err_mask_cont2,3 fields in htt_rx_ring_selection_cfg_t.
  * 3.163 Add MLO relay-sync START/COMPLETE phase indication.
  * 3.164 Add UMAC_HANG_RECOVERY_MSG_SHMEM_INDICATE_TARGET_RECOVERY flag def.
+ * 3.165 Specify tlv_filter_mask_in4 filter bit defs for htt_tx_monitor_cfg_t.
  */
 #define HTT_CURRENT_VERSION_MAJOR 3
-#define HTT_CURRENT_VERSION_MINOR 164
+#define HTT_CURRENT_VERSION_MINOR 165
 
 #define HTT_NUM_TX_FRAG_DESC  1024
 
@@ -8235,6 +8236,11 @@ enum htt_reg_write_selection {
  *                         (valid only if bit is set in
  *                         pkt_type_enable_msdu_or_mpdu_logging)
  *        - b'22:31 - rsvd4 for future use
+ * ...
+ * dword21- b'0:31  - tlv_filter_mask_in4: TX_MON_UPSTREAM_TLV_CTRL3 TLV filter,
+ *                    see HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_*.
+ *                    b'0:14 - 1 = log the TLV, 0 = filter the TLV out.
+ *                    b'15:31 - reserved, must be 0.
  */
 PREPACK struct htt_tx_monitor_cfg_t {
     A_UINT32 msg_type:                               8,
@@ -8307,7 +8313,28 @@ PREPACK struct htt_tx_monitor_cfg_t {
     A_UINT32 type_en_mgmt;
     A_UINT32 type_en_ctrl;
     A_UINT32 type_en_data;
-    A_UINT32 tlv_filter_mask_in4;
+    union {
+        A_UINT32 tlv_filter_mask_in4;
+        struct {
+            A_UINT32
+                uhr_sig_user_su:             1, /* bit 0 */
+                uhr_sig_user_mu_mimo:        1, /* bit 1 */
+                uhr_sig_user_ofdma:          1, /* bit 2 */
+                u_sig_uhr_su_mu:             1, /* bit 3 */
+                u_sig_uhr_tb:                1, /* bit 4 */
+                elr_sig_uhr_su:              1, /* bit 5 */
+                phytx_cv_corr_status:        1, /* bit 6 */
+                phytx_cv_corr_common:        1, /* bit 7 */
+                phytx_cv_corr_user:          1, /* bit 8 */
+                phytx_emlsr_switch_ack:      1, /* bit 9 */
+                phytx_emlsr_switch_back_ack: 1, /* bit 10 */
+                phytx_emlsr_pre_switch_ack:  1, /* bit 11 */
+                coex_blackout_details:       1, /* bit 12 */
+                hdr_ctrl_prot_mic_status:    1, /* bit 13 */
+                hdr_ctrl_prot_peer_entry:    1, /* bit 14 */
+                rsvd8:                       17;
+        } tlv_filter_mask_in4_flags;
+    };
 } POSTPACK;
 
 #define HTT_TX_MONITOR_CFG_SZ    (sizeof(struct htt_tx_monitor_cfg_t))
@@ -9399,6 +9426,79 @@ PREPACK struct htt_tx_monitor_cfg_t {
 #define htt_tx_monitor_tlv_filter_in3_enable_get(word, tlv) \
     HTT_TX_MONITOR_TLV_FILTER_MASK_IN3_GET( \
         word, HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN3_##tlv)
+
+/*
+ * tlv_filter_mask_in4 (dword 21 of htt_tx_monitor_cfg_t) selects the TX
+ * monitor upstream TLVs controlled by TX_MON_UPSTREAM_TLV_CTRL3.
+ *   1 = log (write) the TLV, 0 = filter (drop) the TLV.
+ * Bits 14:0 are defined below. Bits 31:15 are reserved and must be 0.
+ * Bits 12 (COEX_BLACKOUT_DETAILS), 13 (HDR_CTRL_PROT_MIC_STATUS) and
+ * 14 (HDR_CTRL_PROT_PEER_ENTRY) are not present on every target HW version;
+ * the target ignores a bit whose TLV its HW does not have.
+ * A host that leaves tlv_filter_mask_in4 at 0 (the default) leaves
+ * all in4 TLVs filtered out.
+ */
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_UHR_SIG_USR_SU_M       0x00000001
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_UHR_SIG_USR_SU_S                0
+
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_UHR_SIG_USR_MU_MIMO_M  0x00000002
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_UHR_SIG_USR_MU_MIMO_S           1
+
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_UHR_SIG_USR_OFDMA_M    0x00000004
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_UHR_SIG_USR_OFDMA_S             2
+
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_U_SIG_UHR_SU_MU_M      0x00000008
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_U_SIG_UHR_SU_MU_S               3
+
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_U_SIG_UHR_TB_M         0x00000010
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_U_SIG_UHR_TB_S                  4
+
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_ELR_SIG_UHR_SU_M       0x00000020
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_ELR_SIG_UHR_SU_S                5
+
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_PHYTX_CV_CORR_STATUS_M 0x00000040
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_PHYTX_CV_CORR_STATUS_S          6
+
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_PHYTX_CV_CORR_COMMON_M 0x00000080
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_PHYTX_CV_CORR_COMMON_S          7
+
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_PHYTX_CV_CORR_USER_M   0x00000100
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_PHYTX_CV_CORR_USER_S            8
+
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_PHYTX_EMLSR_SWITCH_ACK_M 0x00000200
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_PHYTX_EMLSR_SWITCH_ACK_S        9
+
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_PHYTX_EMLSR_SWITCH_BACK_ACK_M 0x00000400
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_PHYTX_EMLSR_SWITCH_BACK_ACK_S  10
+
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_PHYTX_EMLSR_PRE_SWITCH_ACK_M 0x00000800
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_PHYTX_EMLSR_PRE_SWITCH_ACK_S   11
+
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_COEX_BLACKOUT_DETAILS_M 0x00001000
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_COEX_BLACKOUT_DETAILS_S        12
+
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_HDR_CTRL_PROT_MIC_STATUS_M 0x00002000
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_HDR_CTRL_PROT_MIC_STATUS_S     13
+
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_HDR_CTRL_PROT_PEER_ENTRY_M 0x00004000
+#define HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_HDR_CTRL_PROT_PEER_ENTRY_S     14
+
+#define HTT_TX_MONITOR_TLV_FILTER_MASK_IN4_SET(word, httsym, enable) \
+            do { \
+                HTT_CHECK_SET_VAL(httsym, enable); \
+                (word) |= (enable) << httsym##_S; \
+            } while (0)
+#define HTT_TX_MONITOR_TLV_FILTER_MASK_IN4_GET(word, httsym) \
+            (((word) & httsym##_M) >> httsym##_S)
+
+#define htt_tx_monitor_tlv_filter_in4_enable_set(word, tlv, enable) \
+    HTT_TX_MONITOR_TLV_FILTER_MASK_IN4_SET( \
+        word, HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_##tlv, enable)
+
+#define htt_tx_monitor_tlv_filter_in4_enable_get(word, tlv) \
+    HTT_TX_MONITOR_TLV_FILTER_MASK_IN4_GET( \
+        word, HTT_TX_MONITOR_CFG_TLV_FILTER_MASK_IN4_##tlv)
+
 
 /**
  * @brief host --> target Receive Flow Steering configuration message definition
