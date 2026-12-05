@@ -979,6 +979,7 @@ typedef enum {
     HTT_STATS_PHY_NF_SUBBAND_TAG                    = 268, /* htt_stats_phy_nf_subband_tlv */
     HTT_STATS_RX_EXT_TAG                            = 269, /* htt_stats_rx_ext_tlv */
     HTT_STATS_TPC_CLPC_ANOMALY_SNAPSHOT_TAG         = 270, /* htt_stats_tpc_clpc_anomaly_snapshot_tlv */
+    HTT_STATS_CTDMA_TAG                             = 271, /* htt_stats_ctdma_tlv */
 
     HTT_STATS_MAX_TAG,
 } htt_stats_tlv_tag_t;

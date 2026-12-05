@@ -984,6 +984,14 @@ enum htt_dbg_ext_stats_type {
      */
     HTT_DBG_EXT_STATS_TPC_CLPC_ANOMALY_SNAPSHOT = 89,
 
+    /** HTT_DBG_EXT_STATS_CTDMA
+     * PARAMS:
+     *   - No Params
+     * RESP MSG:
+     *   - htt_stats_ctdma_tlv
+     */
+    HTT_DBG_EXT_STATS_CTDMA = 90,
+
 
     /* keep this last */
     HTT_DBG_NUM_EXT_STATS = 256,
@@ -18628,6 +18636,147 @@ typedef struct {
     htt_tx_rate_stats_t npca_per_tx_su_punctured_mode[HTT_TX_PDEV_STATS_NUM_PUNCTURED_MODE_COUNTERS];
 } htt_stats_npca_tlv;
 
+/*===================== Start CTDMA stats ==================== { */
+
+#define HTT_STATS_CTDMA_NUM_HIST_BINS  8
+#define HTT_STATS_CTDMA_NUM_USERS_BINS 4
+
+/* htt_stats_ctdma_trig_skip_reason_t
+ * Reasons for which a shared AP ICF trigger did not result in a fast path cmd.
+ * Index into htt_stats_ctdma_tlv.trigger_skip[].
+ */
+typedef enum {
+    /* abort/resume/hw-hang in progress */
+    HTT_STATS_CTDMA_TRIG_SKIP_CTX_ABORT = 0,
+
+    /* a fast path cmd is already in flight */
+    HTT_STATS_CTDMA_TRIG_SKIP_CMD_RING_BUSY,
+
+    /* ICF qmid(s) not registered as e2e flow */
+    HTT_STATS_CTDMA_TRIG_SKIP_NO_TID,
+
+    /* resolved tid(s) not eligible for sched */
+    HTT_STATS_CTDMA_TRIG_SKIP_TID_INELIGIBLE,
+
+    /* HW ring post of the sched cmd failed */
+    HTT_STATS_CTDMA_TRIG_SKIP_POST_FAILED,
+
+    /*
+     * NOTE: to preserve backwards-compatibility,
+     * no new trigger skip reasons can be added here.
+     */
+    HTT_STATS_CTDMA_NUM_TRIG_SKIP_REASONS
+} htt_stats_ctdma_trig_skip_reason_t;
+
+/* htt_stats_ctdma_seq_skip_reason_t
+ * Reasons for which a sharing AP scheduler pass did not share the TXOP.
+ * Index into htt_stats_ctdma_tlv.seq_skip[].
+ */
+typedef enum {
+    /* cap_sched_throttle_interval not reached */
+    HTT_STATS_CTDMA_SEQ_SKIP_THROTTLED = 0,
+
+    /* no CAP tid in the trigger sched list */
+    HTT_STATS_CTDMA_SEQ_SKIP_NO_CAP_IN_TRIG_LIST,
+
+    /* primary tid has QoS null / BAR pending */
+    HTT_STATS_CTDMA_SEQ_SKIP_PRIMARY_QOSNULL_BAR,
+
+    /* CAP candidate list population failed */
+    HTT_STATS_CTDMA_SEQ_SKIP_CAND_POPULATE_FAIL,
+
+    /* UL E2E root AP bw < CAP txop puncture bw */
+    HTT_STATS_CTDMA_SEQ_SKIP_UL_E2E_BW_NARROW,
+
+    /* no usable CAP candidate / no root AP data to send */
+    HTT_STATS_CTDMA_SEQ_SKIP_NO_CAP_CANDIDATES,
+
+    /*
+     * NOTE: to preserve backwards-compatibility,
+     * no new sequence skip reasons can be added here.
+     */
+    HTT_STATS_CTDMA_NUM_SEQ_SKIP_REASONS
+} htt_stats_ctdma_seq_skip_reason_t;
+
+typedef struct {
+    htt_tlv_hdr_t tlv_hdr;
+
+    /* ---- Shared AP: ICF rx -> fast path post -> completion ---- */
+    /* ICF rx split by solicitation type */
+    A_UINT32 icf_rx_tb;
+    A_UINT32 icf_rx_non_tb;
+    /* ICF carried qmid(s) in the q2q user info vs. fallback to all e2e flows */
+    A_UINT32 icf_rx_qmid_based;
+    A_UINT32 icf_rx_no_qmid_fallback;
+    /* ICF rx while no e2e flow was registered (nothing could be posted) */
+    A_UINT32 icf_rx_no_e2e_flow;
+    /*
+     * trigger_posted_to_tac: trigger events posted from IST to TAC
+     * trigger_ring_full: dropped because the ring was full
+     */
+    A_UINT32 trigger_posted_to_tac;
+    A_UINT32 trigger_ring_full;
+    /* Fast path sched cmds actually posted to HW */
+    A_UINT32 fastpath_cmd_posted;
+    /*
+     * Triggers that did not result in a cmd,
+     * see htt_stats_ctdma_trig_skip_reason_t
+     */
+    A_UINT32 trigger_skip[HTT_STATS_CTDMA_NUM_TRIG_SKIP_REASONS];
+    /* Fast path cmd completion status */
+    A_UINT32 cmd_result_success;
+    A_UINT32 cmd_result_flushed;
+    A_UINT32 cmd_result_other;
+    /* post_delay_hist: ICF rx -> sched cmd posted, in us
+     * bins:
+     * 0: <100, 1: <200, 2: <300,  3: <400,
+     * 4: <500, 5: <750, 6: <1000, 7: >=1000
+     */
+    A_UINT32 post_delay_hist[HTT_STATS_CTDMA_NUM_HIST_BINS];
+    A_UINT32 post_delay_min_us;
+    A_UINT32 post_delay_max_us;
+    A_UINT32 post_delay_sum_us;
+    /* mdsb_users_hist:
+     * users posted in one shared txop, bin i = (i + 1) users
+     */
+    A_UINT32 mdsb_users_hist[HTT_STATS_CTDMA_NUM_USERS_BINS];
+    /* txop_used_hist:
+     * sum of PPDU durations sent in one shared txop, in us
+     * bins:
+     * 0: <100,  1: <250,  2: <500,  3: <1000,
+     * 4: <2000, 5: <4000, 6: <8000, 7: >=8000
+     */
+    A_UINT32 txop_used_hist[HTT_STATS_CTDMA_NUM_HIST_BINS];
+    /* debug */
+    A_UINT32 peer_del_deferred;
+    A_UINT32 qmid_reg_overwrite;
+
+    /* ---- Sharing AP: scheduling -> ICR -> sequence outcome ---- */
+    A_UINT32 seq_sched_dl_e2e;
+    A_UINT32 seq_sched_ul_e2e;
+    A_UINT32 seq_sched_generic;
+    /*
+     * Scheduler passes that did not share the txop,
+     * see htt_stats_ctdma_seq_skip_reason_t
+     */
+    A_UINT32 seq_skip[HTT_STATS_CTDMA_NUM_SEQ_SKIP_REASONS];
+    /* ICR rx from shared AP(s) reported by MCSS */
+    A_UINT32 icr_rx_ok;
+    A_UINT32 icr_rx_missing;
+    /* Sharing sequence resumed with data only because the ICF got no ICR */
+    A_UINT32 seq_restart_icr_fail;
+    /* txop_shared_hist:
+     * allocated duration in each TXS user info, raw field units
+     * bins:
+     * 0: <8,   1: <16,  2: <32,  3: <64,
+     * 4: <100, 5: <128, 6: <200, 7: >=200
+     */
+    A_UINT32 txop_shared_hist[HTT_STATS_CTDMA_NUM_HIST_BINS];
+    /* cap_users_hist: CAPs per sharing sequence, bin i = (i + 1) CAPs */
+    A_UINT32 cap_users_hist[HTT_STATS_CTDMA_NUM_USERS_BINS];
+} htt_stats_ctdma_tlv;
+
+/*===================== End CTDMA stats ==================== } */
 
 /*===================== Start PHY DPD/TPC Debug stats ==================== { */
 
