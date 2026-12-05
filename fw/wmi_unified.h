@@ -41504,6 +41504,58 @@ typedef struct {
      */
 } wmi_pdev_chip_power_stats_event_fixed_param;
 
+/*
+ * wmi_wlan_lp_stats - WLAN low-power statistics TLV appended to
+ * WMI_PDEV_CHIP_POWER_STATS_EVENTID.  All 64-bit counters are
+ * split into _lo (bits[31:0]) / _hi (bits[63:32]) pairs so that
+ * every field is A_UINT32 as required by the WMI TLV transport.
+ */
+typedef struct {
+    A_UINT32 tlv_header; /* WMITLV_TAG_STRUC_wmi_wlan_lp_stats */
+    /* MWSS (HW subsystem) sleep mode stats */
+    A_UINT32 mwss_deep_sleep_cnt;
+    A_UINT32 mwss_deep_sleep_ms_lo;
+    A_UINT32 mwss_deep_sleep_ms_hi;
+    A_UINT32 mwss_light_sleep_cnt;
+    A_UINT32 mwss_light_sleep_ms_lo;
+    A_UINT32 mwss_light_sleep_ms_hi;
+    A_UINT32 mwss_shallow_sleep_cnt;
+    A_UINT32 mwss_shallow_sleep_ms_lo;
+    A_UINT32 mwss_shallow_sleep_ms_hi;
+    A_UINT32 mwss_total_sleep_ms_lo;
+    A_UINT32 mwss_total_sleep_ms_hi;
+    A_UINT32 mwss_awake_ms_lo;
+    A_UINT32 mwss_awake_ms_hi;
+    /* MCSS (FW/RISC-V subsystem) sleep mode stats */
+    A_UINT32 mcss_shallow_sleep_cnt;
+    A_UINT32 mcss_shallow_sleep_ms_lo;
+    A_UINT32 mcss_shallow_sleep_ms_hi;
+    A_UINT32 mcss_clk_gated_sleep_cnt;
+    A_UINT32 mcss_clk_gated_sleep_ms_lo;
+    A_UINT32 mcss_clk_gated_sleep_ms_hi;
+    A_UINT32 mcss_pwr_gated_sleep_cnt;
+    A_UINT32 mcss_pwr_gated_sleep_ms_lo;
+    A_UINT32 mcss_pwr_gated_sleep_ms_hi;
+    A_UINT32 mcss_cx_ret_sleep_cnt;
+    A_UINT32 mcss_cx_ret_sleep_ms_lo;
+    A_UINT32 mcss_cx_ret_sleep_ms_hi;
+    A_UINT32 mcss_cx_off_sleep_cnt;
+    A_UINT32 mcss_cx_off_sleep_ms_lo;
+    A_UINT32 mcss_cx_off_sleep_ms_hi;
+    A_UINT32 mcss_total_sleep_ms_lo;
+    A_UINT32 mcss_total_sleep_ms_hi;
+    A_UINT32 mcss_awake_ms_lo;
+    A_UINT32 mcss_awake_ms_hi;
+    /* WoW stats */
+    A_UINT32 wow_enter_count;
+    A_UINT32 wow_duration_ms_lo;
+    A_UINT32 wow_duration_ms_hi;
+    A_UINT32 wow_mwss_sleep_ms_lo;
+    A_UINT32 wow_mwss_sleep_ms_hi;
+    A_UINT32 wow_mcss_sleep_ms_lo;
+    A_UINT32 wow_mcss_sleep_ms_hi;
+} wmi_wlan_lp_stats;
+
 
 typedef enum {
     WMI_PDEV_RATE_CCK_1M,
