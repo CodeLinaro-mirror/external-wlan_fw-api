@@ -1697,6 +1697,11 @@ typedef enum {
     WMITLV_TAG_STRUC_wmi_roam_host_security_profile_param,
     WMITLV_TAG_STRUC_wmi_get_modify_tx_plim_mode_cmd_fixed_param,
     WMITLV_TAG_STRUC_wmi_modify_tx_plim_mode_event_fixed_param,
+    WMITLV_TAG_STRUC_wmi_tdma_seq_static_cfg_cmd_fixed_param,
+    WMITLV_TAG_STRUC_wmi_tdma_seq_slot_cfg,
+    WMITLV_TAG_STRUC_wmi_tdma_seq_dynamic_cfg_cmd_fixed_param,
+    WMITLV_TAG_STRUC_wmi_tdma_seq_peer_cfg,
+    WMITLV_TAG_STRUC_wmi_wlan_lp_stats,
 } WMITLV_TAG_ID;
 /*
  * IMPORTANT: Please add _ALL_ WMI Commands Here.
@@ -2214,6 +2219,8 @@ typedef enum {
     OP(WMI_PEER_SCHED_MODE_DISABLE_CMDID) \
     OP(WMI_ESL_EGID_CMDID) \
     OP(WMI_TDMA_SCHEDULE_REQUEST_CMDID) \
+    OP(WMI_TDMA_SEQ_STATIC_CFG_CMDID) \
+    OP(WMI_TDMA_SEQ_DYNAMIC_CFG_CMDID) \
     OP(WMI_HPA_CMDID) \
     OP(WMI_PDEV_SET_TGTR2P_TABLE_CMDID) \
     OP(WMI_PEER_BULK_SET_CMDID) \
@@ -6332,6 +6339,18 @@ WMITLV_CREATE_PARAM_STRUC(WMI_PEER_SCHED_MODE_DISABLE_CMDID);
     WMITLV_ELEM(id,op,buf,len, WMITLV_TAG_STRUC_wmi_tdma_schedule_request_cmd_fixed_param, wmi_tdma_schedule_request_cmd_fixed_param, fixed_param, WMITLV_SIZE_FIX)
 WMITLV_CREATE_PARAM_STRUC(WMI_TDMA_SCHEDULE_REQUEST_CMDID);
 
+/* TDMA fixed packet sequence: static (one-shot) config */
+#define WMITLV_TABLE_WMI_TDMA_SEQ_STATIC_CFG_CMDID(id,op,buf,len) \
+    WMITLV_ELEM(id,op,buf,len, WMITLV_TAG_STRUC_wmi_tdma_seq_static_cfg_cmd_fixed_param, wmi_tdma_seq_static_cfg_cmd_fixed_param, fixed_param, WMITLV_SIZE_FIX) \
+    WMITLV_ELEM(id,op,buf,len, WMITLV_TAG_ARRAY_STRUC, wmi_tdma_seq_slot_cfg, slots, WMITLV_SIZE_VAR)
+WMITLV_CREATE_PARAM_STRUC(WMI_TDMA_SEQ_STATIC_CFG_CMDID);
+
+/* TDMA fixed packet sequence: run-time control and peer list */
+#define WMITLV_TABLE_WMI_TDMA_SEQ_DYNAMIC_CFG_CMDID(id,op,buf,len) \
+    WMITLV_ELEM(id,op,buf,len, WMITLV_TAG_STRUC_wmi_tdma_seq_dynamic_cfg_cmd_fixed_param, wmi_tdma_seq_dynamic_cfg_cmd_fixed_param, fixed_param, WMITLV_SIZE_FIX) \
+    WMITLV_ELEM(id,op,buf,len, WMITLV_TAG_ARRAY_STRUC, wmi_tdma_seq_peer_cfg, peers, WMITLV_SIZE_VAR)
+WMITLV_CREATE_PARAM_STRUC(WMI_TDMA_SEQ_DYNAMIC_CFG_CMDID);
+
 /* HPA cmd */
 #define WMITLV_TABLE_WMI_HPA_CMDID(id,op,buf,len) \
     WMITLV_ELEM(id,op,buf,len, WMITLV_TAG_STRUC_wmi_hpa_cmd_fixed_param, wmi_hpa_cmd_fixed_param, fixed_param, WMITLV_SIZE_FIX) \
@@ -8336,7 +8355,8 @@ WMITLV_CREATE_PARAM_STRUC(WMI_PDEV_CHIP_POWER_SAVE_FAILURE_DETECTED_EVENTID);
 
 #define WMITLV_TABLE_WMI_PDEV_CHIP_POWER_STATS_EVENTID(id,op,buf,len) \
     WMITLV_ELEM(id,op,buf,len, WMITLV_TAG_STRUC_wmi_pdev_chip_power_stats_event_fixed_param, wmi_pdev_chip_power_stats_event_fixed_param, fixed_param, WMITLV_SIZE_FIX) \
-    WMITLV_ELEM(id,op,buf,len, WMITLV_TAG_ARRAY_UINT32, A_UINT32, debug_registers, WMITLV_SIZE_VAR)
+    WMITLV_ELEM(id,op,buf,len, WMITLV_TAG_ARRAY_UINT32, A_UINT32, debug_registers, WMITLV_SIZE_VAR) \
+    WMITLV_ELEM(id,op,buf,len, WMITLV_TAG_ARRAY_STRUC, wmi_wlan_lp_stats, wlan_lp_stats, WMITLV_SIZE_VAR)
 WMITLV_CREATE_PARAM_STRUC(WMI_PDEV_CHIP_POWER_STATS_EVENTID);
 
 /* WMI event to provide pdev power stats */

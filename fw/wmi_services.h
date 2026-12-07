@@ -945,6 +945,9 @@ typedef  enum  {
     /* PASSTHRU vdev supports 6 GHz channel rotation. */
     WMI_SERVICE_PASSTHRU_6GHZ_SUPPORT = 536,
 
+    /* CUSTOM TDMA CMD SUPPORT for customized sequence */
+    WMI_SERVICE_TDMA_CMD_SUPPORT = 537,
+
 
     WMI_MAX_EXT2_SERVICE
 

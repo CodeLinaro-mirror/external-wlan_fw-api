@@ -1894,6 +1894,8 @@ typedef enum {
 
     /* WMI commands specific to TDMA */
     WMI_TDMA_SCHEDULE_REQUEST_CMDID = WMI_CMD_GRP_START_ID(WMI_GRP_TDMA),
+    WMI_TDMA_SEQ_STATIC_CFG_CMDID,
+    WMI_TDMA_SEQ_DYNAMIC_CFG_CMDID,
 
     /* WMI commands specific to manually-triggered UL */
     /** WMI Command to set Manual SU UL OFDMA trigger parameters */
@@ -11114,6 +11116,9 @@ typedef enum {
      * 1 - L3_valid check disabled (frames not dropped on L3_valid=false)
      */
     WMI_PDEV_PARAM_ENABLE_OFFLD_L3_VALID_CHECK,
+
+    /** Parameter to enable/disable NAN power save **/
+    WMI_PDEV_PARAM_NAN_PS_CONFIG,
 } WMI_PDEV_PARAM;
 
 #define WMI_PDEV_ONLY_BSR_TRIG_IS_ENABLED(trig_type) WMI_GET_BITS(trig_type, 0, 1)
@@ -32415,6 +32420,8 @@ typedef enum {
     WMI_PEER_TID_CONFIG_ACK,
     /** Do not expect ACK for the TID */
     WMI_PEER_TID_CONFIG_NOACK,
+    /** Expect delayed ACK for the TID */
+    WMI_PEER_TID_CONFIG_DELAYED_ACK,
 } WMI_PEER_TID_CONFIG_ACK_POLICY;
 
 /**
@@ -41497,6 +41504,58 @@ typedef struct {
      */
 } wmi_pdev_chip_power_stats_event_fixed_param;
 
+/*
+ * wmi_wlan_lp_stats - WLAN low-power statistics TLV appended to
+ * WMI_PDEV_CHIP_POWER_STATS_EVENTID.  All 64-bit counters are
+ * split into _lo (bits[31:0]) / _hi (bits[63:32]) pairs so that
+ * every field is A_UINT32 as required by the WMI TLV transport.
+ */
+typedef struct {
+    A_UINT32 tlv_header; /* WMITLV_TAG_STRUC_wmi_wlan_lp_stats */
+    /* MWSS (HW subsystem) sleep mode stats */
+    A_UINT32 mwss_deep_sleep_cnt;
+    A_UINT32 mwss_deep_sleep_ms_lo;
+    A_UINT32 mwss_deep_sleep_ms_hi;
+    A_UINT32 mwss_light_sleep_cnt;
+    A_UINT32 mwss_light_sleep_ms_lo;
+    A_UINT32 mwss_light_sleep_ms_hi;
+    A_UINT32 mwss_shallow_sleep_cnt;
+    A_UINT32 mwss_shallow_sleep_ms_lo;
+    A_UINT32 mwss_shallow_sleep_ms_hi;
+    A_UINT32 mwss_total_sleep_ms_lo;
+    A_UINT32 mwss_total_sleep_ms_hi;
+    A_UINT32 mwss_awake_ms_lo;
+    A_UINT32 mwss_awake_ms_hi;
+    /* MCSS (FW/RISC-V subsystem) sleep mode stats */
+    A_UINT32 mcss_shallow_sleep_cnt;
+    A_UINT32 mcss_shallow_sleep_ms_lo;
+    A_UINT32 mcss_shallow_sleep_ms_hi;
+    A_UINT32 mcss_clk_gated_sleep_cnt;
+    A_UINT32 mcss_clk_gated_sleep_ms_lo;
+    A_UINT32 mcss_clk_gated_sleep_ms_hi;
+    A_UINT32 mcss_pwr_gated_sleep_cnt;
+    A_UINT32 mcss_pwr_gated_sleep_ms_lo;
+    A_UINT32 mcss_pwr_gated_sleep_ms_hi;
+    A_UINT32 mcss_cx_ret_sleep_cnt;
+    A_UINT32 mcss_cx_ret_sleep_ms_lo;
+    A_UINT32 mcss_cx_ret_sleep_ms_hi;
+    A_UINT32 mcss_cx_off_sleep_cnt;
+    A_UINT32 mcss_cx_off_sleep_ms_lo;
+    A_UINT32 mcss_cx_off_sleep_ms_hi;
+    A_UINT32 mcss_total_sleep_ms_lo;
+    A_UINT32 mcss_total_sleep_ms_hi;
+    A_UINT32 mcss_awake_ms_lo;
+    A_UINT32 mcss_awake_ms_hi;
+    /* WoW stats */
+    A_UINT32 wow_enter_count;
+    A_UINT32 wow_duration_ms_lo;
+    A_UINT32 wow_duration_ms_hi;
+    A_UINT32 wow_mwss_sleep_ms_lo;
+    A_UINT32 wow_mwss_sleep_ms_hi;
+    A_UINT32 wow_mcss_sleep_ms_lo;
+    A_UINT32 wow_mcss_sleep_ms_hi;
+} wmi_wlan_lp_stats;
+
 
 typedef enum {
     WMI_PDEV_RATE_CCK_1M,
@@ -45548,6 +45607,8 @@ static INLINE A_UINT8 *wmi_id_to_name(A_UINT32 wmi_command)
         WMI_RETURN_STRING(WMI_VDEV_SET_TWT_EDCA_PARAMS_CMDID); /* XPAN TWT */
         WMI_RETURN_STRING(WMI_ESL_EGID_CMDID);
         WMI_RETURN_STRING(WMI_TDMA_SCHEDULE_REQUEST_CMDID);
+        WMI_RETURN_STRING(WMI_TDMA_SEQ_STATIC_CFG_CMDID);
+        WMI_RETURN_STRING(WMI_TDMA_SEQ_DYNAMIC_CFG_CMDID);
         WMI_RETURN_STRING(WMI_HPA_CMDID);
         WMI_RETURN_STRING(WMI_PDEV_SET_TGTR2P_TABLE_CMDID); /* To set target rate to power table */
         WMI_RETURN_STRING(WMI_MLO_VDEV_GET_LINK_INFO_CMDID);
@@ -47268,6 +47329,18 @@ typedef struct {
 #define WLM_FLAGS_PS_SET_ULL_FORCED_MLMR_DISABLE(flag, val) WMI_SET_BITS(flag, 24, 1, val)
 #define WLM_FLAGS_PS_IS_ULL_FORCED_EMLSR_DISABLED(flag)      WMI_GET_BITS(flag, 25, 1)
 #define WLM_FLAGS_PS_SET_ULL_FORCED_EMLSR_DISABLE(flag, val) WMI_SET_BITS(flag, 25, 1, val)
+/*
+ * bit 26: WLM_FLAGS_PCIE_ENABLE_ULL_FW_VOTE
+ * When this bit is 0 (default) and latency_level=WMI_WLM_LL_ULTRA_LOW, FW uses
+ * VOTING_OWNER_HW instead of VOTING_OWNER_FW in wlan_tx_ilp_traffic_event(),
+ * preventing the 3ms idle timer from being armed and suppressing PCIe LP thrash
+ * at low throughput (BNCOREDEV-3823).  Host sets this bit to keep the FW SW
+ * vote (VOTING_OWNER_FW) in ULL mode.
+ */
+#define WLM_FLAGS_PCIE_ENABLE_ULL_FW_VOTE                      1
+#define WLM_FLAGS_PCIE_IS_ULL_FW_VOTE_ENABLED(flag)        WMI_GET_BITS(flag, 26, 1)
+#define WLM_FLAGS_PCIE_SET_ULL_FW_VOTE_ENABLE(flag, val)   WMI_SET_BITS(flag, 26, 1, val)
+
 #define WLM_FLAGS_SET_FORCE_DEFAULT_LATENCY(flag, val)    WMI_SET_BITS(flag, 0, 1, val)
 #define WLM_FLAGS_GET_FORCE_DEFAULT_LATENCY(flag)         WMI_GET_BITS(flag, 0, 1)
 
@@ -56460,6 +56533,78 @@ typedef struct {
      */
     A_UINT32 ecwmax[WMI_AC_MAX];
 } wmi_tdma_schedule_request_cmd_fixed_param;
+
+/** TDMA fixed packet sequence **/
+
+#define WMI_TDMA_SEQ_MAX_SLOTS     8
+#define WMI_TDMA_SEQ_MAX_PEERS     32
+#define WMI_TDMA_SEQ_PARAM_INVALID 0xFFFFFFFF /* field not set, FW decides */
+
+/* bit positions in feature_bitmap */
+typedef enum {
+    /* audio fixed packet sequence */
+    WMI_TDMA_SEQ_FEATURE_AUDIO_CONF         = 0,
+
+    WMI_TDMA_SEQ_FEATURE_TDMA_DL_BCAST_MDSB = 1,
+
+} WMI_TDMA_SEQ_FEATURE;
+
+typedef struct {
+    A_UINT32 tlv_header; /** TLV tag and len; tag equals WMITLV_TAG_STRUC_wmi_tdma_seq_static_cfg_cmd_fixed_param */
+    A_UINT32 pdev_id;
+    A_UINT32 tdma_cycle_dur_us;  /* one TXOP, e.g. 4000 */
+    A_UINT32 feature_flag;       /* WMI_TDMA_SEQ_FEATURE */
+/*
+ * This TLV is followed by:
+ *   wmi_tdma_seq_slot_cfg slots[];
+ */
+} wmi_tdma_seq_static_cfg_cmd_fixed_param;
+
+typedef struct {
+    A_UINT32 tlv_header; /** TLV tag and len; tag equals WMITLV_TAG_STRUC_wmi_tdma_seq_slot_cfg */
+    A_UINT32 seq_idx;        /* execution order in the TXOP */
+    A_UINT32 tx_mode;        /* SCHED_TX_MODE */
+    A_UINT32 max_peers;      /* max users in this slot */
+    /* per_seq_dur_us:
+     * airtime for this slot; slot is skipped if it cannot finish in time
+     */
+    A_UINT32 per_seq_dur_us;
+    A_UINT32 ack_policy;     /* WMI_PEER_TID_CONFIG_ACK_POLICY */
+} wmi_tdma_seq_slot_cfg;
+
+typedef struct {
+    A_UINT32 tlv_header; /** TLV tag and len; tag equals WMITLV_TAG_STRUC_wmi_tdma_seq_dynamic_cfg_cmd_fixed_param */
+    A_UINT32 pdev_id;
+    A_UINT32 tdma_cycle_loop_cnt; /* 0 = run until STOP */
+    A_UINT32 start_tsf_low;       /* START/RESUME; 0/0 = next TXOP boundary */
+    A_UINT32 start_tsf_high;
+/*
+ * This TLV is followed by:
+ *   wmi_tdma_seq_peer_cfg peers[num_peers];
+ */
+} wmi_tdma_seq_dynamic_cfg_cmd_fixed_param;
+
+typedef struct {
+    A_UINT32 ru_idx;  /* RU index; WMI_TDMA_SEQ_PARAM_INVALID = FW decides */
+    A_UINT32 ru_size; /* HTT_PPDU_STATS_RU_SIZE encoding (0 = RU_26) */
+    A_UINT32 reserved[2];    /* for future use when needed */
+} wmi_tdma_seq_ru_alloc;
+
+typedef struct {
+    A_UINT32 tlv_header; /** TLV tag and len; tag equals WMITLV_TAG_STRUC_wmi_tdma_seq_peer_cfg */
+    wmi_mac_addr peer_macaddr;
+    A_UINT32 seq_idx;
+    A_UINT32 ac; /* wmi_traffic_ac (0 = WMI_AC_VO) */
+    wmi_tdma_seq_ru_alloc ru_alloc;
+    /* per_peer_dur_us:
+     * SU max PPDU airtime; WMI_TDMA_SEQ_PARAM_INVALID = per_peer_dur_us
+     */
+    A_UINT32 per_peer_dur_us;
+    /* ratecode:
+     * per peer rate, holds a WMI_ASSEMBLE_RATECODE_V1 value
+     */
+    A_UINT32 ratecode;
+} wmi_tdma_seq_peer_cfg;
 
 typedef struct {
     A_UINT32 tlv_header; /* TLV tag and len; tag equals WMITLV_TAG_STRUC_wmi_pdev_set_tgtr2p_table _fixed_param */
