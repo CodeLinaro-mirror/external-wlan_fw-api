@@ -24187,6 +24187,20 @@ typedef struct {
     A_UINT32 tx_mcs_set; /* Tx max NSS set */
 } wmi_uhr_rate_set;
 
+/*
+ * Device ID of the peer's chipset vendor/product,
+ * reported by host in peer assoc
+ */
+typedef enum {
+    WMI_DEVICE_ID_0000,
+    WMI_DEVICE_ID_9224,
+    WMI_DEVICE_ID_9625,
+    WMI_DEVICE_ID_9589,
+    WMI_DEVICE_ID_5332,
+    WMI_DEVICE_ID_5424,
+    WMI_DEVICE_ID_2072,
+} WMI_DEVICE_ID;
+
 typedef struct {
     A_UINT32 tlv_header; /** TLV tag and len; tag equals WMITLV_TAG_STRUC_wmi_peer_assoc_complete_cmd_fixed_param */
     /** peer MAC address */
@@ -24379,6 +24393,13 @@ typedef struct {
      * Valid only when DBE Support bit (B10) in peer_uhr_cap_mac is set.
      */
     A_UINT32 peer_uhr_cap_dbe[WMI_MAX_UHRCAP_DBE_SIZE];
+
+    /** peer_device_id:
+     * device ID of the peer, see WMI_DEVICE_ID enum.
+     *  0 (WMI_DEVICE_ID_0000) for third party vendors.
+     */
+    A_UINT32 peer_device_id; /* WMI_DEVICE_ID */
+
 
 /* Following this struct are the TLV's:
  *     A_UINT8 peer_legacy_rates[];
