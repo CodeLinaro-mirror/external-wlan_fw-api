@@ -6755,7 +6755,7 @@ WMITLV_CREATE_PARAM_STRUC(WMI_SMD_ROAM_CONFIG_CMDID);
     WMITLV_ELEM(id,op,buf,len, WMITLV_TAG_ARRAY_STRUC, wmi_mapc_cmn_params, mapc_cmn_params, WMITLV_SIZE_VAR) \
     /*--- Vendor Q2Q APID params ---*/ \
     WMITLV_ELEM(id,op,buf,len, WMITLV_TAG_ARRAY_STRUC, wmi_mapc_cmn_q2q_params, mapc_cmn_q2q_params, WMITLV_SIZE_VAR) \
-    /*--- Co-TDMA channel profile ---*/ \
+    /*--- Co-TDMA profile ---*/ \
     WMITLV_ELEM(id,op,buf,len, WMITLV_TAG_ARRAY_STRUC, wmi_mapc_ctdma_profile, ctdma_profile, WMITLV_SIZE_VAR) \
     /*--- Co-TDMA TXOP sharing policy ---*/ \
     WMITLV_ELEM(id,op,buf,len, WMITLV_TAG_ARRAY_STRUC, wmi_mapc_ctdma_txop_sharing_policy, ctdma_txop_sharing_policy, WMITLV_SIZE_VAR) \

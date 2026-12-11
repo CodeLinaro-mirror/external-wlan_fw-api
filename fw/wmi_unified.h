@@ -43596,6 +43596,24 @@ typedef struct {
      * Bit N set => Security Profile N is supported.
      */
     A_UINT32 security_profile_bitmap;
+
+    /*
+     * mapc_capability (802.11bn MAPC):
+     * Bit  0    - Co-TDMA Padding Delay valid
+     *             (0 = not reported, host uses its own default)
+     * Bits 8:1  - Co-TDMA Padding Delay in us (0-255):
+     *             minimum MAC padding this phy needs to prepare a Co-TDMA ICR
+     * Bits 31:9 - Reserved
+     * Use WMI_CAP_EXT2_MAPC_COTDMA_PADDING_DELAY_[VALID|US]_[GET|SET].
+     */
+    union {
+        struct {
+            A_UINT32 cotdma_padding_delay_valid:1,  /* bit 0 */
+                     cotdma_padding_delay_us:8,     /* bits 8:1 */
+                     mapc_reserved:23;              /* bits 31:9 */
+        };
+        A_UINT32 mapc_capability;
+    };
 } WMI_MAC_PHY_CAPABILITIES_EXT2;
 
 #define WMI_CAP_EXT2_PDEV_TO_LINK_MAP_PDEV_ID_GET(pdev_to_link_map_word32) \
@@ -44206,6 +44224,16 @@ typedef struct {
     WMI_GET_BITS(npca_capability, 19, 1)
 #define WMI_CAP_EXT2_NPCA_MOPLEN_SET(npca_capability, value) \
     WMI_SET_BITS(npca_capability, 19, 1, value)
+
+#define WMI_CAP_EXT2_MAPC_COTDMA_PADDING_DELAY_VALID_GET(mapc_capability) \
+    WMI_GET_BITS(mapc_capability, 0, 1)
+#define WMI_CAP_EXT2_MAPC_COTDMA_PADDING_DELAY_VALID_SET(mapc_capability, value) \
+    WMI_SET_BITS(mapc_capability, 0, 1, value)
+
+#define WMI_CAP_EXT2_MAPC_COTDMA_PADDING_DELAY_US_GET(mapc_capability) \
+    WMI_GET_BITS(mapc_capability, 1, 8)
+#define WMI_CAP_EXT2_MAPC_COTDMA_PADDING_DELAY_US_SET(mapc_capability, value) \
+    WMI_SET_BITS(mapc_capability, 1, 8, value)
 
 
 typedef struct {
@@ -59516,80 +59544,138 @@ typedef struct {
 
 /*
  * wmi_mapc_cmn_params:
- * Common MAPC params shared across all schemes.
+ * MAPC Common Info of one neighbor AP, common to all schemes. Applied as a
+ * whole: fill every field with the current value, or omit the TLV to leave
+ * all unchanged. Capabilities and AP IDs are static; BSS Operating Info is
+ * updatable and applies to all agreements with the peer.
  */
 typedef struct {
     A_UINT32     tlv_header; /* WMITLV_TAG_STRUC_wmi_mapc_cmn_params */
 
-    /* peer's advertised MAPC capability bitmap */
+    /* mapc_capability_bitmap:
+     * MAPC Capabilities of the neighbor (static)
+     * Note that only bits 15:0 are expected to be populated,
+     * but for backwards compatibility, bits 31:16 need to
+     * filled with 0x0.
+     */
     A_UINT32     mapc_capability_bitmap;
 
-    /* APID assigned by local AP to remote C-AP */
+    /* apid_to_neighbor_peer:
+     * AP ID assigned by the local AP to the neighbor (static): 1-2006,
+     * 0 = not assigned. Re-send the current value on every SET.
+     */
     A_UINT32     apid_to_neighbor_peer;
 
-    /* APID assigned by remote C-AP to local AP */
+    /* APID assigned by the neighbor to the local AP (static). Same rules. */
     A_UINT32     apid_from_neighbor_peer;
+
+    /* bss_op_bandwidth;
+     * Neighbor's BSS Operating Info (updatable):
+     * 0=20, 1=40, 2=80, 3=160, 4=320-1, 5=320-2 MHz
+     * (an encoding, not MHz; 0 is valid)
+     */
+    A_UINT32     bss_op_bandwidth;
+    /* bss_color: 0-63 */
+    A_UINT32     bss_color;
+    /* disabled_subchannel_bitmap:
+     * bit 0 = lowest 20 MHz subchannel, 1 = punctured
+     */
+    A_UINT32     disabled_subchannel_bitmap;
 } wmi_mapc_cmn_params;
 
 /*
  * wmi_mapc_cmn_q2q_params:
- * Vendor Q2Q APID params (may arrive independently of common params).
+ * Vendor Q2Q AP IDs of one neighbor (low 12 bits used). May arrive
+ * independently of the common params; FW reprograms the AID match once both
+ * have arrived.
  */
 typedef struct {
     A_UINT32     tlv_header; /* WMITLV_TAG_STRUC_wmi_mapc_cmn_q2q_params */
 
-    /* Vendor Q2Q APID assigned to remote peer */
+    /* Vendor Q2Q AP ID assigned to by the local AP to the neighbor */
     A_UINT32     q2q_apid_to_neighbor_peer;
 
-    /* Vendor Q2Q APID assigned by remote peer */
+    /* Vendor Q2Q AP ID assigned by the neighbor to the local AP */
     A_UINT32     q2q_apid_from_neighbor_peer;
 } wmi_mapc_cmn_q2q_params;
 
 /*
  * wmi_mapc_ctdma_profile:
- * Co-TDMA channel profile parameters.
+ * Co-TDMA profile parameters: Co-TDMA capabilities and Padding Delay.
+ * DEPRECATED fields are ignored by FW and kept only for struct layout;
+ * BSS Operating Info is now in wmi_mapc_cmn_params.
  */
 typedef struct {
     A_UINT32 tlv_header; /* WMITLV_TAG_STRUC_wmi_mapc_ctdma_profile */
 
-    /* Channel info */
-    A_UINT32 channel_width; /* operating channel width (MHz) */
-    A_UINT32 ccfs;          /* center channel frequency segment index */
-    A_UINT32 bss_color;     /* 802.11ax/be BSS color */
-
-    /* 1 = peer supports RX-driven TXOP return */
+    /* DEPRECATED, use wmi_mapc_cmn_params.bss_op_bandwidth */
+    A_UINT32 channel_width;
+    /* DEPRECATED, no center frequency segment in the Co-TDMA profile */
+    A_UINT32 ccfs;
+    /* DEPRECATED, use wmi_mapc_cmn_params.bss_color */
+    A_UINT32 bss_color;
+    /* 1 = this AP can receive a MAPC TXOP Return frame; 0 = coordinated APs
+     * shall not send one */
     A_UINT32 rx_txop_return_support;
-
-    A_UINT32 disable_subchannel_bitmap; /* subchannels to disable */
+    /* DEPRECATED, use wmi_mapc_cmn_params.disabled_subchannel_bitmap */
+    A_UINT32 disable_subchannel_bitmap;
+    /* Co-TDMA Padding Delay in us (0-255, FW rejects larger): minimum MAC
+     * padding a polled AP needs to prepare a Co-TDMA ICR. The ICF is padded
+     * to at least the delay of each polled AP. */
+    A_UINT32 padding_delay_us;
 } wmi_mapc_ctdma_profile;
 
 /*
  * wmi_mapc_ctdma_txop_sharing_policy:
- * Co-TDMA TXOP sharing policy parameters.
+ * Co-TDMA TXOP sharing policy parameters (vendor policy). FW reads only
+ * element 0; every SET overwrites all fields, so 0 in an appended field must
+ * mean "no constraint".
  */
 typedef struct {
     A_UINT32 tlv_header; /* WMITLV_TAG_STRUC_wmi_mapc_ctdma_txop_sharing_policy */
 
     A_UINT32 primary_ac;  /* primary AC: VO=0 VI=1 BE=2 BK=3 */
-    A_UINT32 nbr_ap_prio; /* Controller set nbr shared ap prio */
+    /* nbr_ap_prio:
+     * Controller set nbr shared ap prio, FW keeps low 8 bits
+     */
+    A_UINT32 nbr_ap_prio;
+    /* latency_sensitive_threshold_us:
+     * latency-sensitive below this; FW keeps 16 bits
+     */
     A_UINT32 latency_sensitive_threshold_us;
     A_UINT32 service_start_time_us; /* SCS service window start */
     A_UINT32 service_interval_us;   /* SCS service window period; 0 = always available */
     A_UINT32 service_end_time_us;   /* SCS service window end */
+    /* critical_traffic_dur_thresh_us:
+     * min latency-sensitive duration to share
+     */
     A_UINT32 critical_traffic_dur_thresh_us;
-    A_UINT32 max_shared_txop_dur_us; /* per-AC max shared TXOP */
-    A_UINT32 min_shared_txop_dur_us; /* per-AC min TXOP to trigger C-TDMA */
+    /* max_shared_txop_dur_us:
+     * max shared TXOP, all ACs (ICF caps at 4080 us)
+     */
+    A_UINT32 max_shared_txop_dur_us;
+    A_UINT32 min_shared_txop_dur_us; /* min TXOP to trigger C-TDMA, all ACs */
 } wmi_mapc_ctdma_txop_sharing_policy;
 
 /*
  * wmi_mapc_cotdma_e2e_config:
- * Co-TDMA E2E per-QMID config.
+ * Co-TDMA E2E per-QMID config (vendor feature). Up to 8 entries per command
+ * (whole array dropped if exceeded). Events report stored entries with
+ * config_mode = 1.
  */
 typedef struct {
     A_UINT32     tlv_header; /* WMITLV_TAG_STRUC_wmi_mapc_cotdma_e2e_config */
-    A_UINT32     config_mode; /* 0 = remove, 1 = add */
-    A_UINT32     qmid;
-    wmi_mac_addr bsta_mac; /* optional intermediate node */
+
+
+    /* config_mode:
+     * 0 = remove, 1 = add (replaces an existing QMID); else rejected
+     */
+    A_UINT32 config_mode;
+    A_UINT32 qmid; /* as signalled to FW in the HTT MSDUQ info, 0-63 */
+    /* bsta_mac:
+     * optional intermediate bSTA, all-zero = none; unused on remove
+     */
+    wmi_mac_addr bsta_mac;
 } wmi_mapc_cotdma_e2e_config;
 
 /*
