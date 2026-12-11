@@ -992,6 +992,27 @@ enum htt_dbg_ext_stats_type {
      */
     HTT_DBG_EXT_STATS_CTDMA = 90,
 
+    /** HTT_DBG_EXT_STATS_PER_LINK_FEATURE
+     * PARAMS:
+     *   - config_param0:
+     *     link_id, a PER_LINK_MAP value selecting which of the
+     *     per-link VREG structures the per-link TLVs are read from
+     *     (0 = PRIMARY, 1 = PRIMARY_LCAP, 2 = NPCA_LCAP, 3 = NPCA)
+     *   - config_param1:
+     *     feature bitmask, HTT_STATS_PER_LINK_FEATURE_*
+     *     (0 = all features supported by the target)
+     * RESP MSG (one TLV per selected feature, in this order):
+     *   if (mask & HTT_STATS_PER_LINK_FEATURE_MLO_SWITCH):
+     *     - htt_stats_per_link_mlo_switch_tlv
+     *   if (mask & HTT_STATS_PER_LINK_FEATURE_NPCA_OPRI):
+     *     - htt_stats_per_link_npca_opri_tlv
+     *   if (mask & HTT_STATS_PER_LINK_FEATURE_LCM):
+     *     - htt_stats_per_link_lcm_tlv
+     *   if (mask & HTT_STATS_PER_LINK_FEATURE_PHY_STATS):
+     *     - htt_stats_per_link_phy_stats_tlv
+     */
+    HTT_DBG_EXT_STATS_PER_LINK_FEATURE = 91,
+
 
     /* keep this last */
     HTT_DBG_NUM_EXT_STATS = 256,
@@ -19912,5 +19933,239 @@ typedef struct {
 
 /*===================== TPC CLPC Anomaly Snapshot stats ================== } */
 
+/*===================== Per-link feature stats ========================= {
+ * STATS_TYPE: HTT_DBG_EXT_STATS_PER_LINK_FEATURE
+ * TLV_TAGS:
+ *    - HTT_STATS_PER_LINK_MLO_SWITCH_TAG
+ *    - HTT_STATS_PER_LINK_NPCA_OPRI_TAG
+ *    - HTT_STATS_PER_LINK_LCM_TAG
+ *    - HTT_STATS_PER_LINK_PHY_STATS_TAG
+ *
+ * Feature bitmask carried in config_param1 of the request.
+ * A TLV is only sent if its bit is set (or the mask is 0, meaning all)
+ * and the feature is supported by the target.
+ */
+#define HTT_STATS_PER_LINK_FEATURE_MLO_SWITCH  0x1
+#define HTT_STATS_PER_LINK_FEATURE_NPCA_OPRI   0x2
+#define HTT_STATS_PER_LINK_FEATURE_LCM         0x4
+#define HTT_STATS_PER_LINK_FEATURE_PHY_STATS   0x8
+#define HTT_STATS_PER_LINK_FEATURE_ALL \
+    (HTT_STATS_PER_LINK_FEATURE_MLO_SWITCH | \
+     HTT_STATS_PER_LINK_FEATURE_NPCA_OPRI  | \
+     HTT_STATS_PER_LINK_FEATURE_LCM        | \
+     HTT_STATS_PER_LINK_FEATURE_PHY_STATS)
+
+
+/* Overall MLO switch counters */
+typedef struct {
+    htt_tlv_hdr_t tlv_hdr;
+    A_UINT32 mactx_pre_switch_cnt;  /* Overall Pre Switch count */
+    A_UINT32 mactx_switch_cnt;      /* Overall Switch count */
+    A_UINT32 mactx_switch_back_cnt; /* Overall Switch back count */
+} htt_stats_per_link_mlo_switch_tlv;
+
+/* NPCA counters of the OPRI link */
+typedef struct {
+    htt_tlv_hdr_t tlv_hdr;
+    A_UINT32 npca_pre_switch_cnt;      /* Pre Switch count, MPRI to OPRI */
+    /* NPCA HWSCH Pre Switch termination count */
+    A_UINT32 pre_switch_terminate_cnt;
+    /* MPRI OBSS Rx count when NPCA enabled */
+    A_UINT32 mpri_rx_obss_cnt;
+    A_UINT32 murts_rx_on_opri_cnt;     /* Successful MURTS Rx on OPRI link */
+    A_UINT32 cts_tx_on_opri_cnt;       /* Successful CTS Tx on OPRI link */
+    A_UINT32 data_rx_on_opri_cnt;      /* Successful Data Rx on OPRI link */
+    A_UINT32 murts_tx_on_opri_cnt;     /* Successful MURTS Tx on OPRI link */
+    A_UINT32 cts_rx_on_opri_cnt;       /* Successful CTS Rx on OPRI link */
+    A_UINT32 data_tx_on_opri_cnt;      /* Successful Data Tx on OPRI link */
+} htt_stats_per_link_npca_opri_tlv;
+
+/* Low capability mode (LCM) counters */
+typedef struct {
+    htt_tlv_hdr_t tlv_hdr;
+    /* Last low cap entry time in ticks */
+    A_UINT32 lcm_entry_time_ticks;
+    /* Last low cap exit time in ticks */
+    A_UINT32 lcm_exit_time_ticks;
+    /* Times low cap mode entered */
+    A_UINT32 hcm_to_lcm_cnt;
+    /* TX switch requests, LCM to HCM */
+    A_UINT32 tx_lcm_to_hcm_cnt;
+    /* RX switch requests, LCM to HCM */
+    A_UINT32 rx_lcm_to_hcm_cnt;
+    /* RX failures, Rx frame in high BW/chain config */
+    A_UINT32 failed_rx_cnt_bss_lcm;
+    /* RX failures, invalid chain */
+    A_UINT32 failed_rx_cnt_invalid_chain_lcm;
+    /* RX failures, high MCS */
+    A_UINT32 failed_rx_cnt_high_mcs_lcm;
+    /* RX failures, other errors (fcs fail/abort etc) */
+    A_UINT32 failed_rx_cnt_other_lcm;
+    /* RX failures, all error types */
+    A_UINT32 total_failed_rx_cnt_lcm;
+    /* Failed rx/tx pkts during tx switch deaf period */
+    A_UINT32 failed_pkt_cnt_tx_switch_deaf;
+    /* Failed rx/tx pkts during tx switch back deaf period */
+    A_UINT32 failed_pkt_cnt_tx_switch_back_deaf;
+    /* Failed rx/tx pkts during rx switch back deaf period */
+    A_UINT32 failed_pkt_cnt_rx_switch_back_deaf;
+} htt_stats_per_link_lcm_tlv;
+
+/*
+ * Per-link phy_stats_t VREG block, uCode updates it independently per link.
+ * The fields below mirror the block from VREG offset 0x798 to 0xad7 with no
+ * padding, so the structure holds HTT_STATS_PER_LINK_PHY_STATS_NUM_WORDS
+ * dwords after vreg_link_idx. Registers the target cannot read, and the
+ * reserved gaps, are reported as 0. 16-bit fields come in pairs sharing a
+ * dword, the first listed one in the low half.
+ */
+#define HTT_STATS_PER_LINK_PHY_STATS_NUM_WORDS 208
+
+/* element counts of the array fields of htt_stats_per_link_phy_stats_tlv */
+#define HTT_STATS_PER_LINK_RX_PKT_CNT_SIZE                   10
+#define HTT_STATS_PER_LINK_RX_PKT_CRC_PASS_CNT_SIZE          10
+#define HTT_STATS_PER_LINK_RX_PKT_MU_CNT_SIZE                8
+#define HTT_STATS_PER_LINK_RX_PKT_MU_PASS_CNT_SIZE           8
+#define HTT_STATS_PER_LINK_RX_PKT_MU_FAIL_CNT_SIZE           8
+#define HTT_STATS_PER_LINK_RX_PKT_MU_USER_NOT_FOUND_CNT_SIZE 8
+#define HTT_STATS_PER_LINK_RX_PKT_MU_CMN_BLK_CC0_CRC_FAIL_CNT_SIZE 6
+#define HTT_STATS_PER_LINK_RX_PKT_MU_CMN_BLK_CC1_CRC_FAIL_CNT_SIZE 6
+#define HTT_STATS_PER_LINK_RX_PKT_MU_USR_BLK_CRC_FAIL_CNT_SIZE 8
+#define HTT_STATS_PER_LINK_TX_PKT_CNT_SIZE                   10
+#define HTT_STATS_PER_LINK_TX_ABORT_CNT_SIZE                 16
+#define HTT_STATS_PER_LINK_PER_BLK_ERR_CNT_SIZE              18
+#define HTT_STATS_PER_LINK_RX_OTA_ERR_CNT_SIZE               12
+#define HTT_STATS_PER_LINK_TXBFEE_SND_FAILURE_CNT_SIZE       5
+#define HTT_STATS_PER_LINK_TXBFEE_SND_SUCCESS_CNT_SIZE       5
+#define HTT_STATS_PER_LINK_RX_OTA_ERR_CNT_EXT_SIZE           4
+#define HTT_STATS_PER_LINK_LNS_RESERVED_SIZE                 8
+
+typedef struct {
+    htt_tlv_hdr_t tlv_hdr;
+    A_UINT32 link_id;       /* PER_LINK_MAP value that was requested */
+    A_UINT32 vreg_link_idx; /* index of the PCSS VR link block that was read */
+    /* rx_ofdma_timing_err_cnt:
+     * total rxtd ofdma ota error counts except power surge and drop.
+     * phy_stats updat...
+     */
+    A_UINT32 rx_ofdma_timing_err_cnt;
+    A_UINT32 rx_cck_fail_cnt;   /* 11b CCK fail count */
+    A_UINT32 mactx_abort_cnt;   /* MAC initiated TX Abort count */
+    A_UINT32 macrx_abort_cnt;   /* MAC initiated RX Abort count */
+    A_UINT32 phytx_abort_cnt;   /* PHY initiated TX Abort count */
+    A_UINT32 phyrx_abort_cnt;   /* PHY initiated RX Abort count */
+    A_UINT32 phyrx_defer_abort_cnt; /* PHY initiated 'deferred' abort count */
+    A_UINT32 sizing1_event_cnt; /* First sizing event count */
+    A_UINT32 sizing2_event_cnt; /* Second sizing event count */
+    A_UINT32 AID_mismatch_counter; /* counter AID mismatch */
+    /* rx_pkt_cnt:
+     * Received EOP (end-of-packet) count per packet type;
+     * [0] = 11a; [1] = 11b; [2] ...
+     */
+    A_UINT32 rx_pkt_cnt[HTT_STATS_PER_LINK_RX_PKT_CNT_SIZE];
+    /* rx_pkt_crc_pass_cnt:
+     * CRC pass count per packet type;
+     * [0] = 11a; [1] = 11b; [2] = 11n; [3] = 11ac; [...
+     */
+    A_UINT32 rx_pkt_crc_pass_cnt[HTT_STATS_PER_LINK_RX_PKT_CRC_PASS_CNT_SIZE];
+    /* rx_pkt_mu_cnt: see rx_pkt_mu_t */
+    A_UINT32 rx_pkt_mu_cnt[HTT_STATS_PER_LINK_RX_PKT_MU_CNT_SIZE];
+    A_UINT32 rx_pkt_mu_pass_cnt[HTT_STATS_PER_LINK_RX_PKT_MU_PASS_CNT_SIZE];
+    A_UINT32 rx_pkt_mu_fail_cnt[HTT_STATS_PER_LINK_RX_PKT_MU_FAIL_CNT_SIZE];
+    A_UINT32 rx_pkt_mu_user_not_found_cnt[HTT_STATS_PER_LINK_RX_PKT_MU_USER_NOT_FOUND_CNT_SIZE];
+    A_UINT32 rx_pkt_mu_cmn_blk_cc0_crc_fail_cnt[HTT_STATS_PER_LINK_RX_PKT_MU_CMN_BLK_CC0_CRC_FAIL_CNT_SIZE];
+    A_UINT32 rx_pkt_mu_cmn_blk_cc1_crc_fail_cnt[HTT_STATS_PER_LINK_RX_PKT_MU_CMN_BLK_CC1_CRC_FAIL_CNT_SIZE];
+    A_UINT32 rx_pkt_mu_usr_blk_crc_fail_cnt[HTT_STATS_PER_LINK_RX_PKT_MU_USR_BLK_CRC_FAIL_CNT_SIZE];
+    /* tx_pkt_cnt:
+     * TX packet count per packet type;
+     * [0] = 11a; [1] = 11b; [2] = 11n; [3] = 11ac; ...
+     */
+    A_UINT32 tx_pkt_cnt[HTT_STATS_PER_LINK_TX_PKT_CNT_SIZE];
+    A_UINT32 tx_abort_cnt[HTT_STATS_PER_LINK_TX_ABORT_CNT_SIZE];
+    /* per_blk_err_cnt:
+     * array index is defined in phy_err_source_e
+     */
+    A_UINT32 per_blk_err_cnt[HTT_STATS_PER_LINK_PER_BLK_ERR_CNT_SIZE];
+    /* rx_ota_err_cnt:
+     * RXTD OTA (over-the-air) error count per error reason;
+     * [0] = voting fail; [1] =...
+     */
+    A_UINT32 rx_ota_err_cnt[HTT_STATS_PER_LINK_RX_OTA_ERR_CNT_SIZE];
+    A_UINT32 rx_reset_cnt; /* RX reset counter incurred by PHY abort */
+    A_UINT32 async_reset_req_cnt; /* Warm reset counter */
+    A_UINT32 ul_mu_rx_cnt; /* ULMU pkt counter (reaching pktEnd) */
+    A_UINT32 ul_mu_rx_missing_eop_cnt;
+    /* cbf_zero_cv_data_cnt:
+     * Counter of CBF transfer source from scsr_cnp for condition check
+     */
+    A_UINT32 cbf_zero_cv_data_cnt;
+    /* Debug counter for MACRX_ABORT due to OBSS_PT */
+    A_UINT32 obss_pd_sr_traffic_cnt;
+    /* Debug counter for SR traffic/spatial reuse opportunities */
+    A_UINT32 obss_pd_rssi_thr_rx_cnt;
+    /* RXTD LPL various counter logging (direct readout) upon LPL wakeup */
+    A_UINT32 lpl_vote_for_sleep_cnt;
+    A_UINT32 lpl_bottomup_wakeup_cnt; /* Bottom-up LPL wakeup counter */
+    A_UINT32 lpl_vote_for_soc_wakeup_cnt;
+    /* LPL wakeup counter by valid RXTD events: sizing/delayed sizing */
+    A_UINT32 lpl_wakeup_by_pkt_det_cnt;
+    /* LPL wakeup counter by various RXTD error events */
+    A_UINT32 lpl_wakeup_by_rxtd_ota_err_cnt;
+    /* LPL wakeup counter by PHYRF events */
+    A_UINT32 lpl_wakeup_by_phyrf_timer_cnt;
+    A_UINT32 tx_tb_ppdu_pkt_cnt;   /* Tx pkt counter for tb_ppdu */
+    A_UINT32 txbfer_sound_cbf_fcs_pass;
+    A_UINT32 reserved0;
+    A_UINT32 txbfer_sound_cbf_fcs_fail;
+    A_UINT32 txbfer_sound_cbf_not_received;
+    A_UINT32 txbfer_sound_cbf_buf_obtained;
+    A_UINT32 txbfer_sound_cbf_buf_returned;
+    A_UINT32 txbfer_sound_cbf_buf_unavailable;
+    A_UINT32 txbfer_steer_snd_cv_loading_done;
+    A_UINT32 txbfer_steer_prefetch_cv;
+    A_UINT32 txbfer_steer_prefetch_abort_count;
+    A_UINT32 txbfer_steer_no_ipc_buf_abort_cnt;
+    A_UINT32 txbfee_delay_feedback_cnt;
+    A_UINT32 txbfee_gen_cbf_detail_cnt;
+    A_UINT32 txbfee_invalid_peer_id_cnt;
+    A_UINT32 txbfee_send_read_req_ack_cnt;
+    A_UINT32 txbfee_send_xfer_cbf_abort_cnt;
+    A_UINT32 txbfee_snd_failure_cnt[HTT_STATS_PER_LINK_TXBFEE_SND_FAILURE_CNT_SIZE];
+    A_UINT32 reserved1;
+    A_UINT32 txbfee_snd_success_cnt[HTT_STATS_PER_LINK_TXBFEE_SND_SUCCESS_CNT_SIZE];
+    A_UINT32 reserved2;
+    A_UINT32 txbfee_dl_mu_mimo_rx_stats_cbf_tx_compl_cnt;
+    A_UINT32 txbfee_dl_mu_mimo_rx_stats_cbf_tx_rx_abort_cnt;
+    A_UINT32 bt_coex_tlv_processed_by_ucode_cnt;
+    A_UINT32 bt_coex_apply_shadow_reg_cnt;
+    A_UINT32 bt_coex_apply_ptc_freeze_cnt;
+    A_UINT32 bt_coex_wan_tlv_cnt;
+    A_UINT16 cold_boot_cnt; /* IU coldboot counter */
+    A_UINT16 warm_boot_cnt; /* IU warmboot counter */
+    A_UINT16 mactx_phy_off_cnt; /* MACTX_PHY_OFF tlv counter */
+    A_UINT16 mactx_phy_on_cnt; /* MACTX_PHY_ON tlv counter */
+    A_UINT16 mactx_synth_off_cnt; /* MACTX_SYNTH_OFF tlv counter */
+    A_UINT16 mactx_synth_on_cnt; /* MACTX_SYNTH_ON tlv counter */
+    /* Q6 to IU IPC interrupt based PHY_OFF request counter */
+    A_UINT16 ipc_phy_off_cnt;
+    A_UINT16 reserved3;
+    /* rx_ota_err_cnt_ext:
+     * RXTD OTA error count per error reason;
+     * [0] = npca_strong_sig_fail (STA: last_s...
+     */
+    A_UINT32 rx_ota_err_cnt_ext[HTT_STATS_PER_LINK_RX_OTA_ERR_CNT_EXT_SIZE];
+    A_UINT32 lns_reserved[HTT_STATS_PER_LINK_LNS_RESERVED_SIZE];
+    A_UINT32 lpl_topdown_wakeup_cnt;   /* Top-down LPL wakeup counter */
+    A_UINT32 lpl_wakeup_by_rxtd_fatal_err_cnt;
+    A_UINT32 lpl_wakeup_by_rxtd_sscan_rdy_cnt;
+    A_UINT32 lpl_rsvd_cnt0;
+    /* ul_mu_rx_abort_too_much_bad_data_cnt:
+     * during UL MU response rx; macrx_abort_req with reason too_much_bad_data
+     */
+    A_UINT32 ul_mu_rx_abort_too_much_bad_data_cnt;
+    A_UINT32 phy_err_inj_cnt_address; /* used by error injection framework */
+} htt_stats_per_link_phy_stats_tlv;
+
+/*===================== End Per-link feature stats ===================== } */
 
 #endif /* __HTT_STATS_H__ */
