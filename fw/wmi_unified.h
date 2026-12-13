@@ -22533,6 +22533,12 @@ enum wmi_sta_powersave_param {
      * go to sleep.
      */
     WMI_STA_PS_PARAM_INACTIVITY_TIME_WOW = 14,
+
+    /**
+     * Enable/disable speculative wake-up in STA powersave.
+     * 1 (default): spec wake-up allowed, 0: spec wake-up not allowed.
+     */
+    WMI_STA_PS_PARAM_ENABLE_SPEC_WAKEUP = 15,
 };
 
 typedef struct {
