@@ -11119,6 +11119,9 @@ typedef enum {
 
     /** Parameter to enable/disable NAN power save **/
     WMI_PDEV_PARAM_NAN_PS_CONFIG,
+
+    /** Parameter to force the Cx vote to SVS for COL SDIO **/
+    WMI_PDEV_PARAM_SDIO_FORCE_CX_SVS_VOTE,
 } WMI_PDEV_PARAM;
 
 #define WMI_PDEV_ONLY_BSR_TRIG_IS_ENABLED(trig_type) WMI_GET_BITS(trig_type, 0, 1)
@@ -22530,6 +22533,12 @@ enum wmi_sta_powersave_param {
      * go to sleep.
      */
     WMI_STA_PS_PARAM_INACTIVITY_TIME_WOW = 14,
+
+    /**
+     * Enable/disable speculative wake-up in STA powersave.
+     * 1 (default): spec wake-up allowed, 0: spec wake-up not allowed.
+     */
+    WMI_STA_PS_PARAM_ENABLE_SPEC_WAKEUP = 15,
 };
 
 typedef struct {
