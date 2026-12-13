@@ -21396,6 +21396,12 @@ typedef enum {
     /** force OFDM rate for ARP/notify on CCK-unresponsive APs */
     WMI_VDEV_PARAM_SET_NOTIFY_RATE,                       /* 0xD8 */
 
+    /** Set the global STA low latency mode through a normal STA vdev.
+     * Value: 0 = disable, 1 = enable; other values are invalid.
+     * The setting is global, not per-vdev.
+     */
+    WMI_VDEV_PARAM_STA_LOW_LATENCY_MODE,                  /* 0xD9 */
+
 
     /*=== ADD NEW VDEV PARAM TYPES ABOVE THIS LINE ===
      * The below vdev param types are used for prototyping, and are
@@ -48824,6 +48830,15 @@ typedef struct {
     A_UINT32 preauth_status;
     /* AP BSSID for which pre-authentication is completed */
     wmi_mac_addr candidate_ap_bssid;
+    /* kck_len:
+     * Length in bytes of the KCK in the kck[] TLV.
+     * Valid only if preauth_status is success and the pre-authentication
+     * used auth algo 8 (IEEE 802.1X authentication utilizing
+     * Authentication frames, 802.11bi); 0 otherwise.
+     * 16 for AKM 00-0F-AC:5 / 00-0F-AC:11,
+     * 24 for AKM 00-0F-AC:12 / 00-0F-AC:23.
+     */
+    A_UINT32 kck_len;
     /**
      * This fixed_param TLV is followed by the below TLVs:
      *
@@ -48832,6 +48847,12 @@ typedef struct {
      *
      * PMK computed after successful pre-authentication. This is valid only if preauth_status is success
      * A_UINT8 pmk[];
+     *
+     * PTK-KCK derived by the supplicant during the Authentication frame
+     * exchange (auth algo 8). FW uses it to compute the MIC element of the
+     * (Re)Association Request (802.11bi Eq. 12-10 / 12-11).
+     * Valid only if kck_len is nonzero.
+     * A_UINT8 kck[];
      */
 } wmi_roam_preauth_status_cmd_fixed_param;
 
@@ -48866,6 +48887,27 @@ typedef struct {
     A_UINT32 group_cipher;
     /** mcast/group management frames cipher set */
     A_UINT32 group_mgmt_cipher;
+    union {
+        struct {
+            A_UINT32
+                /* security_profile_num:
+                 * Security Profile number (802.11bn) selected by FW for
+                 * this candidate. Valid only if security_profile_valid is 1.
+                 * Use WMI_ROAM_PREAUTH_START_SECURITY_PROFILE_NUM_GET,SET.
+                 */
+                security_profile_num: 8,
+                /* security_profile_valid:
+                 * 1 => candidate selected through a Security Profile,
+                 *      security_profile_num is valid
+                 * 0 => no Security Profile (RSNE path), ignore
+                 *      security_profile_num
+                 * Use WMI_ROAM_PREAUTH_START_SECURITY_PROFILE_VALID_GET,SET.
+                 */
+                security_profile_valid: 1,
+                reserved: 23;
+        };
+        A_UINT32 word32__security_profile_info;
+    };
     /**
      * This fixed_param TLV is followed by the below TLVs:
      *
@@ -48876,6 +48918,16 @@ typedef struct {
      * A_UINT8 rsnxe_ie[];
      */
 } wmi_roam_preauth_start_event_fixed_param;
+
+#define WMI_ROAM_PREAUTH_START_SECURITY_PROFILE_NUM_GET(word32) \
+    WMI_GET_BITS(word32, 0, 8)
+#define WMI_ROAM_PREAUTH_START_SECURITY_PROFILE_NUM_SET(word32, val) \
+    WMI_SET_BITS(word32, 0, 8, val)
+
+#define WMI_ROAM_PREAUTH_START_SECURITY_PROFILE_VALID_GET(word32) \
+    WMI_GET_BITS(word32, 8, 1)
+#define WMI_ROAM_PREAUTH_START_SECURITY_PROFILE_VALID_SET(word32, val) \
+    WMI_SET_BITS(word32, 8, 1, val)
 
 typedef struct {
     /*
