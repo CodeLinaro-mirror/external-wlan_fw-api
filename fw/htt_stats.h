@@ -7532,9 +7532,10 @@ typedef struct {
     /* Stats for iMCS 1.1, 3.1, 4.1, 7.1 */
     A_UINT32 tx_mcs_ext_3[HTT_TX_PDEV_STATS_NUM_EXTRA3_MCS_COUNTERS];
 #endif
+    A_UINT32 tx_chainmask;
 
 /*
- * NOTE: THIS STRUCT HAS ONLY 20 BYTES OF SPACE LEFT
+ * NOTE: THIS STRUCT HAS ONLY 16 BYTES OF SPACE LEFT
  * WITHIN THE TARGET'S HTT_STATS_TLV_MAX_LEN SIZE LIMIT.
  */
 } htt_stats_tx_pdev_rate_stats_tlv;
@@ -8187,6 +8188,8 @@ typedef struct {
     A_UINT32 npca_rx_su_punctured_mode[HTT_RX_PDEV_STATS_NUM_PUNCTURED_MODE_COUNTERS];
     /* Stats for iMCS 1.1, 3.1, 4.1, 7.1 */
     A_UINT32 rx_mcs_ext_3[HTT_RX_PDEV_STATS_NUM_EXTRA3_MCS_COUNTERS];
+    /* Current RX chain mask of the pdev */
+    A_UINT32 rx_chainmask;
 } htt_stats_rx_pdev_rate_ext_stats_tlv;
 /* preserve old name alias for new name consistent with the tag name */
 typedef htt_stats_rx_pdev_rate_ext_stats_tlv htt_rx_pdev_rate_ext_stats_tlv;
