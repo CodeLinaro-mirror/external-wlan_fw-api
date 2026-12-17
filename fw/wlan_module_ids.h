@@ -192,11 +192,17 @@ typedef enum {
   WLAN_MODULE_ID_RSVD3,                 /* 0x87 */ /* available for reuse */
   WLAN_MODULE_ID_RSVD4,                 /* 0x88 */ /* available for reuse */
   WLAN_MODULE_ID_RSVD5,                 /* 0x89 */ /* available for reuse */
-  WLAN_MODULE_ID_RSVD6,                 /* 0x90 */ /* available for reuse */
-  WLAN_MODULE_ID_RSVD7,                 /* 0x91 */ /* available for reuse */
-  WLAN_MODULE_ID_RSVD8,                 /* 0x92 */ /* available for reuse */
-  WLAN_MODULE_ID_RSVD9,                 /* 0x93 */ /* available for reuse */
-  WLAN_MODULE_ID_RSVD10,                /* 0x94 */ /* available for reuse */
+  WLAN_MODULE_ID_RSVD6,                 /* 0x8a */ /* available for reuse */
+  WLAN_MODULE_ID_RSVD7,                 /* 0x8b */ /* available for reuse */
+  WLAN_MODULE_ID_RSVD8,                 /* 0x8c */ /* available for reuse */
+  WLAN_MODULE_ID_RSVD9,                 /* 0x8d */ /* available for reuse */
+  WLAN_MODULE_ID_RSVD10,                /* 0x8e */ /* available for reuse */
+  WLAN_MODULE_ID_RSVD11,                /* 0x8f */ /* available for reuse */
+  WLAN_MODULE_ID_RSVD12,                /* 0x90 */ /* available for reuse */
+  WLAN_MODULE_ID_RSVD13,                /* 0x91 */ /* available for reuse */
+  WLAN_MODULE_ID_RSVD14,                /* 0x92 */ /* available for reuse */
+  WLAN_MODULE_ID_RSVD15,                /* 0x93 */ /* available for reuse */
+  WLAN_MODULE_ID_RSVD16,                /* 0x94 */ /* available for reuse */
 
   WLAN_MODULE_TIME_SYNC,                /* 0x95 */
   WLAN_MODULE_UHR,                      /* 0x96 */
