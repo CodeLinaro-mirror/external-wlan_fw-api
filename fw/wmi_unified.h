@@ -21405,6 +21405,21 @@ typedef enum {
      */
     WMI_VDEV_PARAM_STA_LOW_LATENCY_MODE,                  /* 0xD9 */
 
+    /*
+     * Fix the UHR Enhanced Long Range (ELR) MCS for a vdev.
+     * NOTE: The selected rate is applicable to management frames, data frames
+     * and self-generated frames (including ACK/BA); there is no separate
+     * setting for each.
+     * valid values:
+     *   0    - Fixed ELR MCS0 (BPSK, 1.7 Mbps)
+     *   1    - Fixed ELR MCS1 (QPSK, 3.4 Mbps)
+     *   0xFF - Auto (default): FW picks between ELR MCS0/MCS1
+     * A fixed MCS (0 or 1) forces ELR on for the vdev's peers that advertise
+     * ELR support, overriding WMI_VDEV_PARAM_UHR_ELR = 0 and
+     * WMI_VDEV_PARAM_NON_DATA_UHR_ELR = 0. Sending 0xFF returns to auto ELR.
+     */
+    WMI_VDEV_PARAM_UHR_ELR_FIXED_MCS,                     /* 0xDA */
+
 
     /*=== ADD NEW VDEV PARAM TYPES ABOVE THIS LINE ===
      * The below vdev param types are used for prototyping, and are
@@ -21583,6 +21598,12 @@ typedef enum {
 
     /*=== END VDEV_PARAM_PROTOTYPE SECTION ===*/
 } WMI_VDEV_PARAM;
+
+/*
+ * WMI_VDEV_PARAM_UHR_ELR_FIXED_MCS value:
+ * auto (FW picks between ELR MCS0/MCS1)
+ */
+#define WMI_VDEV_UHR_ELR_FIXED_MCS_AUTO 0xFF
 
 /* WMI_VDEV_PARAM_RTT_11AZ_FTM_RSP_CONFIG param_value bit accessors */
 #define WMI_VDEV_RTT_11AZ_I2R_LMR_FB_OVERRIDE_GET(param_value) WMI_GET_BITS(param_value, 0, 1)
