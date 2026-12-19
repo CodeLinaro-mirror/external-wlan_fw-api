@@ -7391,6 +7391,14 @@ typedef enum {
 #define WMI_SCAN_FLAG_EXT_6GHZ_EXTEND_ONLY_FOR_NON_PSC  0x01000000
 /* Apply the extended dwell only to 6 GHz PSC channels. */
 #define WMI_SCAN_FLAG_EXT_6GHZ_EXTEND_ONLY_FOR_PSC      0x02000000
+/* FORCE_MAIN_MAC:
+ * The request must run on the main MAC (critical request). FW does not use
+ * an AUX MAC scan policy for it, also when a low latency (LL/ULL) vdev is
+ * active, and the latency mode (LL/ULL) off-channel dwell does not replace
+ * the host requested dwell time. LL/ULL traffic is impacted for the
+ * duration of the request. Ignored by targets without AUX MAC.
+ */
+#define WMI_SCAN_FLAG_EXT_FORCE_MAIN_MAC                0x04000000
 
 /**
  * new 6 GHz flags per chan (short ssid or bssid) in struct
