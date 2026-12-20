@@ -26505,6 +26505,14 @@ typedef struct wmi_add_bcn_filter_cmd {
 /*
  * Following this structure is the TLV:
  *    A_UINT32   ie_map[BCN_FLT_MAX_ELEMS_IE_LIST];
+ *    A_UINT32   ext_ie_map[BCN_FLT_MAX_ELEMS_IE_LIST];
+ *    A_UINT32   skip_wake_ie_bitmap[BCN_FLT_MAX_ELEMS_IE_LIST];
+ *        Standard IE IDs (bit = IE ID) whose change alone does not wake
+ *        the host in WoW. Only IEs also set in ie_map are used.
+ *    A_UINT32   skip_wake_ext_ie_bitmap[BCN_FLT_MAX_ELEMS_IE_LIST];
+ *        Extension IE IDs (bit = ext IE ID) whose change alone does not
+ *        wake the host in WoW. Only IEs also set in ext_ie_map are used.
+ *    If the skip arrays are absent, FW wakes the host as before.
  */
 } wmi_add_bcn_filter_cmd_fixed_param;
 
