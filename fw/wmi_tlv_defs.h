@@ -1702,6 +1702,7 @@ typedef enum {
     WMITLV_TAG_STRUC_wmi_tdma_seq_dynamic_cfg_cmd_fixed_param,
     WMITLV_TAG_STRUC_wmi_tdma_seq_peer_cfg,
     WMITLV_TAG_STRUC_wmi_wlan_lp_stats,
+    WMITLV_TAG_STRUC_wmi_nan_disc_service_update_cmd_fixed_param,
 } WMITLV_TAG_ID;
 /*
  * IMPORTANT: Please add _ALL_ WMI Commands Here.
@@ -2334,6 +2335,7 @@ typedef enum {
     OP(WMI_PDEV_SET_TSYNC_ROLE_CMDID) \
     OP(WMI_MLO_SET_UNIFIED_TIME_VIEW_DEBUG_CMDID) \
     OP(WMI_GET_MODIFY_TX_PLIM_MODE_CMDID) \
+    OP(WMI_NAN_DISC_SERVICE_UPDATE_CMDID) \
     /* add new CMD_LIST elements above this line */
 
 
@@ -4724,6 +4726,20 @@ WMITLV_CREATE_PARAM_STRUC(WMI_NAN_DISC_SERVICE_REQ_CMDID);
 #define WMITLV_TABLE_WMI_NAN_DISC_CANCEL_SERVICE_REQ_CMDID(id,op,buf,len) \
     WMITLV_ELEM(id,op,buf,len, WMITLV_TAG_STRUC_wmi_nan_disc_cancel_service_req_cmd_fixed_param, wmi_nan_disc_cancel_service_req_cmd_fixed_param, fixed_param, WMITLV_SIZE_FIX)
 WMITLV_CREATE_PARAM_STRUC(WMI_NAN_DISC_CANCEL_SERVICE_REQ_CMDID);
+
+/* NAN Update Service Command
+ * Updates an active NAN Publish or Subscribe function in-place.
+ * Identified by cookie. All other params and TTL preserved.
+ * Follow-up update is not supported.
+ *
+ * TLV parameters:
+ *   wmi_nan_disc_service_update_cmd_fixed_param fixed_param
+ *   A_UINT8 serv_spec_info[]  (new SSI; 0-length = clear existing SSI)
+ */
+#define WMITLV_TABLE_WMI_NAN_DISC_SERVICE_UPDATE_CMDID(id,op,buf,len) \
+    WMITLV_ELEM(id,op,buf,len, WMITLV_TAG_STRUC_wmi_nan_disc_service_update_cmd_fixed_param, wmi_nan_disc_service_update_cmd_fixed_param, fixed_param, WMITLV_SIZE_FIX) \
+    WMITLV_ELEM(id,op,buf,len, WMITLV_TAG_ARRAY_BYTE, A_UINT8, serv_spec_info, WMITLV_SIZE_VAR)
+WMITLV_CREATE_PARAM_STRUC(WMI_NAN_DISC_SERVICE_UPDATE_CMDID);
 
 /* Delay NAN Availability Update
  *
