@@ -1631,6 +1631,8 @@ typedef enum {
      * offload interface.
      */
     WMI_NAN_DISC_SERVICE_SUSPEND_RESUME_CMDID,
+    /** Command to update an active NAN Publish function in-place */
+    WMI_NAN_DISC_SERVICE_UPDATE_CMDID,
 
     /** Modem power state command */
     WMI_MODEM_POWER_STATE_CMDID = WMI_CMD_GRP_START_ID(WMI_GRP_COEX),
@@ -33496,6 +33498,24 @@ typedef struct {
      * as mentioned in spec.
      */
     A_UINT32 warmup_timer_value;
+    /**
+     * 1 = NAN pairing setup enabled; FW advertises in DCEA.
+     * 0 = disabled (default).
+     * On NAN enable: always read.
+     * On NAN config: valid only when WMI_NAN_CONF_CHANGE_PAIRING_SETUP
+     * bit is set in nan_conf_change_bitmap.
+     * Maps to: cfg80211_nan_conf.pairing_setup
+     */
+    A_UINT32 pairing_setup;
+    /**
+     * 1 = NPK/NIK caching enabled; FW advertises in DCEA.
+     * 0 = disabled (default).
+     * On NAN enable: always read.
+     * On NAN config: valid only when WMI_NAN_CONF_CHANGE_PAIRING_NPK_CACHING
+     * bit is set in nan_conf_change_bitmap.
+     * Maps to: cfg80211_nan_conf.pairing_npk_caching
+     */
+    A_UINT32 pairing_npk_caching;
 /*
 * TLVs following this structure:
 *     wmi_nan_disc_band_config_param nan_disc_band_config[];
@@ -34113,8 +34133,10 @@ typedef struct {
 /**
  * NAN ranging configuration TLV for WMI_NAN_DISC_SERVICE_REQUEST_CMDID.
  * Carries ranging parameters from cfg80211_nan_func ranging fields.
- * Present only when cfg80211_nan_func.ranging_required == true.
- * Absent (zero-length TLV) when ranging not required.
+ * Publisher: set ranging_required=1 in fixed_param only;
+ *            no ranging_config TLV needed.
+ * Subscriber: set ranging_required=1 in fixed_param AND send this TLV
+ *             with full ranging parameters (interval, geofence etc.).
  */
 
 /**
@@ -34137,8 +34159,10 @@ typedef struct {
      *  WMITLV_TAG_STRUC_wmi_nan_disc_ranging_config_param */
     A_UINT32 tlv_header;
 
-    /** 1 = ranging required for this service; 0 = no ranging.
-     *  Maps to: cfg80211_nan_func.ranging_required */
+    /** DEPRECATED: use ranging_required in the service req fixed_param instead.
+     *  1 = ranging required; 0 = no ranging.
+     *  Retained for backward compatibility; FW uses fixed_param field.
+     */
     A_UINT32 ranging_required;
 
     /** Ranging interval in ms; 0 = use FW default.
@@ -34327,8 +34351,26 @@ typedef struct {
 } wmi_nan_config_rsp_event_fixed_param;
 
 /**
- * WMI event response to WMI_NAN_DISC_SERVICE_REQ_CMDID.
- * Sent by FW for each Publish / Subscribe / Follow-up function registration.
+ * Response type discriminator for
+ * wmi_nan_disc_service_rsp_event_fixed_param.resp_type.
+ */
+typedef enum {
+    /** Response to WMI_NAN_DISC_SERVICE_REQ_CMDID (default = 0):
+     *  service start — publish / subscribe / follow-up registration.
+     *  Backward compatible: existing hosts that do not read resp_type
+     *  will treat this as a normal service start response. */
+    WMI_NAN_DISC_SERVICE_RSP_TYPE_CMD    = 0,
+    /** Response to WMI_NAN_DISC_SERVICE_UPDATE_CMDID:
+     *  SSI-only update on an existing service.
+     *  cookie + instance_id identify the updated service. */
+    WMI_NAN_DISC_SERVICE_RSP_TYPE_UPDATE = 1,
+} WMI_NAN_DISC_SERVICE_RSP_TYPE;
+
+/**
+ * WMI event response to WMI_NAN_DISC_SERVICE_REQ_CMDID and
+ * WMI_NAN_DISC_SERVICE_UPDATE_CMDID.
+ * Sent by FW synchronously for each command.
+ * resp_type distinguishes which command this event responds to.
  */
 typedef struct {
     /** TLV tag and len; tag equals WMITLV_TAG_STRUC_wmi_nan_disc_service_rsp_event_fixed_param */
@@ -34341,6 +34383,7 @@ typedef struct {
      *  correlation. Equivalent of NL80211_ATTR_COOKIE in the CFG response.
      *  Split into two A_UINT32 words for endian portability.
      *  Use WMI_NAN_DISC_COOKIE_GET/SET macros to access as A_UINT64.
+     *  For resp_type=UPDATE: identifies the existing service being updated.
      */
     A_UINT32 cookie_low32;  /* lower 32 bits of 64-bit cookie value */
     A_UINT32 cookie_high32; /* upper 32 bits of 64-bit cookie value */
@@ -34348,31 +34391,79 @@ typedef struct {
      * FW/device-assigned service instance ID (1-255).
      *  Used in SDF frames and match events.
      *  Equivalent of NL80211_NAN_FUNC_INSTANCE_ID in the CFG response.
+     *  For resp_type=UPDATE: confirms which service was updated.
      */
     A_UINT32 instance_id;
     /**
-     * NAN service request type of the registered service request;
-     * refer to WMI_NAN_DISC_SERVICE_REQ_TYPE:
+     * NAN service request type; refer to WMI_NAN_DISC_SERVICE_REQ_TYPE:
      *  1 = WMI_NAN_DISC_SERVICE_REQ_PUBLISH
      *  2 = WMI_NAN_DISC_SERVICE_REQ_SUBSCRIBE
      *  3 = WMI_NAN_DISC_SERVICE_REQ_FOLLOW_UP
+     *  Populated for both resp_type=CMD and resp_type=UPDATE.
      */
     A_UINT32 service_req_type;
     /** Status code returned by FW: 0 = success, non-zero = failure */
     A_UINT32 status;
+    /**
+     * Response type discriminator; see WMI_NAN_DISC_SERVICE_RSP_TYPE:
+     *  0 = WMI_NAN_DISC_SERVICE_RSP_TYPE_CMD    — service start (default)
+     *  1 = WMI_NAN_DISC_SERVICE_RSP_TYPE_UPDATE — SSI update response
+     * Default 0 preserves backward compatibility with existing hosts.
+     */
+    A_UINT32 resp_type;
 } wmi_nan_disc_service_rsp_event_fixed_param;
 
+typedef enum {
+    /** Synchronous command response: sent immediately on command receipt.
+     *  status=0 means command was accepted and operation is in progress;
+     *  status!=0 means command was rejected (validation failure) and no
+     *  further OP_COMPLETE event will follow.
+     *  Driver must release the calling context after receiving this. */
+    WMI_NAN_SUSPEND_RESUME_RSP_CMD_ACCEPTED = 0,
+    /** Asynchronous operation completion: suspend/resume operation done.
+     *  Sent after NDP SM completes. status carries the final result.
+     *  Only sent when CMD_ACCEPTED was previously sent with status=0. */
+    WMI_NAN_SUSPEND_RESUME_RSP_OP_COMPLETE  = 1,
+} WMI_NAN_SUSPEND_RESUME_RSP_TYPE;
+
 /**
- * WMI event response to WMI_NAN_DISC_SERVICE_REQ_CMDID.
- * Sent by FW for each Publish / Subscribe / Follow-up function registration.
+ * WMI event response to WMI_NAN_DISC_SERVICE_SUSPEND_RESUME_CMDID.
+ * FW sends this event as follows:
+ *   1. type=WMI_NAN_SUSPEND_RESUME_RSP_CMD_ACCEPTED (synchronous)
+ *      always sent immediately on command receipt.
+ *      status=0: command accepted, operation in progress.
+ *      status!=0: command rejected (validation failure), no further event.
+ *   2. type=WMI_NAN_SUSPEND_RESUME_RSP_OP_COMPLETE (asynchronous)
+ *      sent after NDP SM completes — only when CMD_ACCEPTED had status=0.
  */
 typedef struct {
     /** TLV tag and len; tag equals WMITLV_TAG_STRUC_wmi_nan_disc_service_rsp_event_fixed_param */
     A_UINT32 tlv_header;
     /** Unique id identifying the NMI VDEV */
     A_UINT32 vdev_id;
-    /** Status code returned by FW: 0 = success, non-zero = failure */
+    /**
+     * Result status:
+     * 0 = success, 1 = failure, 2 = invalid instance ID,
+     * 3 = invalid state
+     * (per QCA_WLAN_NAN_SUSPEND_RESUME_STATUS vendor values).
+     * For type=CMD_ACCEPTED: 0=accepted (op in progress), non-zero=rejected.
+     * For type=OP_COMPLETE:  0=success, non-zero=operation failed.
+     */
     A_UINT32 status;
+    /**
+     * Response type; refer to WMI_NAN_SUSPEND_RESUME_RSP_TYPE:
+     * 0 = WMI_NAN_SUSPEND_RESUME_RSP_CMD_ACCEPTED (sync ACK)
+     * 1 = WMI_NAN_SUSPEND_RESUME_RSP_OP_COMPLETE  (async completion)
+     */
+    A_UINT32 type;
+    /**
+     * Service instance ID echoed back from the command.
+     * Same value as wmi_nan_disc_service_suspend_resume_cmd_fixed_param
+     * instance_id.
+     * Allows driver to correlate the response to the pending request,
+     * especially when concurrent requests are supported in future.
+     */
+    A_UINT32 instance_id;
 } wmi_nan_disc_service_suspend_resume_rsp_event_fixed_param;
 
 /**
@@ -34410,6 +34501,47 @@ typedef struct {
     A_UINT32 cookie_low32;  /* lower 32 bits of 64-bit cookie value */
     A_UINT32 cookie_high32; /* upper 32 bits of 64-bit cookie value */
 } wmi_nan_disc_cancel_service_req_cmd_fixed_param;
+
+/**
+ * WMI_NAN_DISC_SERVICE_UPDATE_CMDID
+ *
+ * Update an active NAN Publish or Subscribe function in-place.
+ * Replaces only the Service Info (SSI) of the identified service.
+ * All other parameters and remaining TTL are preserved unchanged.
+ * The service is identified by its cookie.
+ * Follow-up update is not supported.
+ *
+ * Maps to: NL80211_CMD_UPDATE_NAN_PUBLISH / cfg80211_nan_update_publish.
+ */
+typedef struct {
+    /** TLV tag and len */
+    A_UINT32 tlv_header;
+    /** Unique id identifying the NMI VDEV */
+    A_UINT32 vdev_id;
+    /**
+     * NAN service request type to update:
+     *  1 = WMI_NAN_DISC_SERVICE_REQ_PUBLISH
+     *  2 = WMI_NAN_DISC_SERVICE_REQ_SUBSCRIBE
+     * Follow-up (3) is not supported for update.
+     */
+    A_UINT32 service_req_type;
+    /**
+     * Cookie (lower 32 bits) identifying the service to update.
+     * Use WMI_NAN_DISC_COOKIE_GET/SET macros to access as A_UINT64.
+     */
+    A_UINT32 cookie_low32;
+    /** Cookie (upper 32 bits) */
+    A_UINT32 cookie_high32;
+    /**
+     * Actual number of bytes in TLV serv_spec_info[];
+     * 0 = clear the existing Service Info.
+     */
+    A_UINT32 serv_spec_info_len;
+    /*
+     * TLVs following this structure:
+     * A_UINT8  serv_spec_info[];  new Service Specific Info (max 255 bytes)
+     */
+} wmi_nan_disc_service_update_cmd_fixed_param;
 
 /**
  * WMI event indicating a NAN discovery service request has been terminated.
@@ -34456,12 +34588,24 @@ typedef struct {
 } wmi_nan_disc_service_req_terminated_event_fixed_param;
 
 /**
-* WMI NAN discovery match event (NL80211_CMD_NAN_MATCH equivalent).
+ * WMI NAN discovery match event (NL80211_CMD_NAN_MATCH equivalent).
  * Covers two match scenarios, discriminated by the type field:
  * type = WMI_NAN_DISC_SERVICE_REQ_PUBLISH   —
  *     subscriber found a matching publisher
  * type = WMI_NAN_DISC_SERVICE_REQ_SUBSCRIBE —
  *     publisher received a subscribe frame
+ *
+ * NOTE — supp-arch offload mode (NAN_MODE_SUPP_OFFLOAD) with
+ * host_support_followup_mgmt_rx:
+ *   The raw SDF MGMT frame is forwarded to host via WMI_MGMT_RX_EVENTID
+ *   BEFORE this match event is sent, so the host can recover SSI, RSSI,
+ *   extended SSI and other frame-level attributes from the SDF directly.
+ *   The following fields in this event will be EMPTY/ZERO in that mode:
+ *     - serv_spec_info[] / serv_spec_info_len (SSI → parse from SDF)
+ *     - extra_info[]     / extra_info_len     (ext SSI → parse from SDF)
+ *     - rssi             / rssi_valid         (RSSI → use WMI_MGMT_RX_EVENTID)
+ *   All other fields (cookie, inst_id, peer_inst_id, type, data_path,
+ *   gtk_required, peer_requires_ranging, ranging_*) are always populated.
  */
 typedef struct {
     /** TLV tag and len; tag equals WMITLV_TAG_STRUC_wmi_nan_disc_match_event_fixed_param */
@@ -34489,8 +34633,9 @@ typedef struct {
      */
     A_UINT32 type;
     /**
-     * SDEA control field from peer; use WMI_NAN_DISC_SDEA_CTRL_GET macros;
-     *  bit2=Data Path Required, bit6=Security Required, bit7=Ranging Required
+     * DEPRECATED: SDEA control field from peer.
+     * Data Path/Security/Ranging bits are now in data_path, gtk_required,
+     * peer_requires_ranging fields. Contents available in received SDF frame.
      */
     A_UINT32 sdea_ctrl;
     /** Peer's pairing bootstrap methods bitmap */
@@ -34502,15 +34647,28 @@ typedef struct {
      * 0 = not required
      */
     A_UINT32 gtk_required;
-    /** 1 = peer supports pairing setup; 0 = not supported */
+    /**
+     * DEPRECATED: 1 = peer supports pairing setup.
+     * Available in DCEA attribute of received SDF frame.
+     */
     A_UINT32 pairing_setup;
-    /** 1 = peer supports pairing cache; 0 = not supported */
+    /**
+     * DEPRECATED: 1 = peer supports pairing cache.
+     * Available in DCEA attribute of received SDF frame.
+     */
     A_UINT32 pairing_cache;
-    /** 1 = peer supports pairing verify; 0 = not supported */
+    /**
+     * DEPRECATED: 1 = peer supports pairing verify.
+     * Available in DCEA attribute of received SDF frame.
+     */
     A_UINT32 pairing_verify;
     /**
-     * Received signal strength indicator (RSSI) in dBm;
-     * valid only when rssi_valid == 1
+     * DEPRECATED (supp-arch offload mode): RSSI in dBm.
+     * Not populated when SDF frame is forwarded to host via MGMT RX path
+     * (NAN_MODE_SUPP_OFFLOAD + host_support_followup_mgmt_rx); host should
+     * use the RSSI reported in WMI_MGMT_RX_EVENTID for the forwarded frame.
+     * rssi_valid will be 0 in that case.
+     * Still populated in HAL/non-offload mode and for ranging-limited services.
      */
     A_INT32  rssi;
     /** 1 = rssi field is valid; 0 = rssi not populated */
@@ -34519,13 +34677,23 @@ typedef struct {
     A_UINT32 peer_addr_len;
     /** Actual number of bytes in TLV service_id[] (always 6) */
     A_UINT32 service_id_len;
-    /** Actual number of bytes in TLV serv_spec_info[] */
+    /**
+     * DEPRECATED (supp-arch offload mode): byte count of serv_spec_info[] TLV.
+     * Not populated when SDF frame is forwarded to host via MGMT RX path
+     * (NAN_MODE_SUPP_OFFLOAD + host_support_followup_mgmt_rx); host must
+     * recover SSI by parsing the forwarded SDF MGMT frame directly.
+     * serv_spec_info_len will be 0 and serv_spec_info[] TLV will be empty
+     * in that case.
+     * Still populated in HAL/non-offload mode.
+     */
     A_UINT32 serv_spec_info_len;
     /** Actual number of bytes in TLV scid[] */
     A_UINT32 scid_len;
     /**
-     * Actual number of bytes in TLV extra_info[];
-     * relevant when peer includes Extended SSI attribute
+     * DEPRECATED (supp-arch offload mode): byte count of extra_info[] TLV.
+     * Extended SSI not populated when SDF frame is forwarded; host recovers
+     * extended SSI from the forwarded SDF MGMT frame.
+     * extra_info_len will be 0 in NAN_MODE_SUPP_OFFLOAD mode.
      */
     A_UINT32 extra_info_len;
     /**
@@ -34556,11 +34724,18 @@ typedef struct {
      * TLV (tag length value) parameters follow this structure:
      * wmi_mac_addr  peer_addr[];  peer NMI address, 6 bytes (padded to 8)
      * A_UINT8  service_id[];      local service ID, 6 bytes
-     * A_UINT8  serv_spec_info[];  service specific info from peer
-     * A_UINT32 cipher_suites[];   peer's NAN cipher suite ID array
-     * A_UINT8  scid[];            secure context ID; present when security_required == 1
-     * A_UINT8  extra_info[];      extended SSI; present when extra_info_len > 0
-     * A_UINT8  ies[];             raw IEs blob; present when ies_len > 0
+     * A_UINT8  serv_spec_info[];  DEPRECATED (supp-arch offload mode):
+     *                             SSI from peer SDA/SDEA. Empty when SDF frame
+     *                             is forwarded to host; host parses SSI from
+     *                             the forwarded SDF MGMT frame directly.
+     * A_UINT32 cipher_suites[];   DEPRECATED: peer CSIA
+     *                             (available in SDF frame)
+     * A_UINT8  scid[];            DEPRECATED: peer SCID
+     *                             (available in SDF frame)
+     * A_UINT8  extra_info[];      DEPRECATED: Extended SSI;
+     *                             use forwarded SDF frame
+     * A_UINT8  ies[];             DEPRECATED: raw IEs;
+     *                             use SDF frame via MGMT RX path
      */
 } wmi_nan_disc_match_event_fixed_param;
 
@@ -34931,6 +35106,26 @@ typedef struct {
     /** GTK protection is required for the NDP */
     A_UINT32 nan_gtk_required;
     /**
+     * Minimum number of NAN time slots required for the NDL schedule.
+     * Units: NAN slots. 0 = no preference.
+     * Maps to: cfg80211_nan_ndp_initiate.qos_min_slots
+     */
+    A_UINT32 qos_min_slots; /* NAN slots; 0 = no preference */
+    /**
+     * Maximum number of NAN slots between two non-contiguous NDL slots
+     * acceptable for the NDL schedule.
+     * Units: NAN slots. 0xFFFF = no preference (U16_MAX).
+     * If unmet, FW fails NDP setup with reason QoS_UNACCEPTABLE.
+     * Maps to: cfg80211_nan_ndp_initiate.qos_max_latency
+     */
+    A_UINT32 qos_max_latency; /* NAN slots; 0xFFFF = no preference */
+    /**
+     * GTK cipher suite bitmap requested by the host, using nan_csid_bits_t.
+     * Valid only when nan_gtk_required is set; otherwise must be zero.
+     * Only GTK cipher suite bits are valid.
+     */
+    A_UINT32 nan_gtk_csid;
+    /**
      * TLV (tag length value) parameters follow the ndp_initiator_req
      * structure. The TLV's are:
      * wmi_channel channel;
@@ -34979,6 +35174,21 @@ typedef struct {
     A_UINT32 nan_csid_cap;
     /** GTK protection is required for the NDP */
     A_UINT32 nan_gtk_required;
+    /**
+     * Minimum number of NAN time slots required for the NDL schedule.
+     * Units: NAN slots. 0 = no preference.
+     * Valid only when accepting (responding with accept).
+     * Maps to: cfg80211_nan_ndp_respond.qos_min_slots
+     */
+    A_UINT32 qos_min_slots; /* NAN slots; 0 = no preference */
+    /**
+     * Maximum number of NAN slots between two non-contiguous NDL slots
+     * acceptable for the NDL schedule.
+     * Units: NAN slots. 0xFFFF = no preference (U16_MAX).
+     * If unmet, FW fails NDP setup with reason QoS_UNACCEPTABLE.
+     * Maps to: cfg80211_nan_ndp_respond.qos_max_latency
+     */
+    A_UINT32 qos_max_latency; /* NAN slots; 0xFFFF = no preference */
     /**
      * TLV (tag length value) parameters follow the ndp_responder_req
      * structure. The TLV's are:
@@ -35268,6 +35478,12 @@ typedef struct {
     A_UINT32 nan_csid_cap;
     /** GTK protection is required for the NDP */
     A_UINT32 nan_gtk_required;
+    /**
+     * Peer GTK cipher suite bitmap reported by firmware, using nan_csid_bits_t.
+     * Valid only when nan_gtk_required is set; otherwise is zero.
+     * Only GTK cipher suite bits are valid.
+     */
+    A_UINT32 nan_gtk_csid;
     /**
      * TLV (tag length value) parameters follow the ndp_indication
      * structure. The TLV's are:
@@ -45787,6 +46003,7 @@ static INLINE A_UINT8 *wmi_id_to_name(A_UINT32 wmi_command)
         WMI_RETURN_STRING(WMI_VDEV_UHR_MODE_CONFIG_CMDID);
         WMI_RETURN_STRING(WMI_NAN_DISC_SERVICE_REQ_CMDID);
         WMI_RETURN_STRING(WMI_NAN_DISC_CANCEL_SERVICE_REQ_CMDID);
+        WMI_RETURN_STRING(WMI_NAN_DISC_SERVICE_UPDATE_CMDID);
         WMI_RETURN_STRING(WMI_SET_MODIFY_TX_PLIM_CMDID);
         WMI_RETURN_STRING(WMI_GET_AVG_TX_POWER_CMDID);
         WMI_RETURN_STRING(WMI_GET_TX_POWER_CALLING_CMDID);
