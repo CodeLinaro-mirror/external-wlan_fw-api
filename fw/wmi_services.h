@@ -948,6 +948,12 @@ typedef  enum  {
     /* CUSTOM TDMA CMD SUPPORT for customized sequence */
     WMI_SERVICE_TDMA_CMD_SUPPORT = 537,
 
+    /*
+     * FW accepts scan params IE len up to WLAN_SCAN_PARAMS_MAX_IE_LEN (1024).
+     * Host must limit scan IE length to 512 if this service is not advertised.
+     */
+    WMI_SERVICE_SCAN_PARAMS_IE_LEN_SUPPORT = 538,
+
 
     WMI_MAX_EXT2_SERVICE
 
