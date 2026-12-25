@@ -984,6 +984,10 @@ typedef enum {
     HTT_STATS_PER_LINK_NPCA_OPRI_TAG                = 273, /* htt_stats_per_link_npca_opri_tlv */
     HTT_STATS_PER_LINK_LCM_TAG                      = 274, /* htt_stats_per_link_lcm_tlv */
     HTT_STATS_PER_LINK_PHY_STATS_TAG                = 275, /* htt_stats_per_link_phy_stats_tlv */
+    HTT_STATS_PDEV_RXPCU_DROP_HIST_TAG              = 276, /* htt_stats_pdev_rxpcu_drop_hist_tlv */
+    HTT_STATS_PDEV_RXPCU_DROP_COUNTERS_TAG          = 277, /* htt_stats_pdev_rxpcu_drop_counters_tlv */
+    HTT_STATS_RXDMA_RING_STATUS_TAG                 = 278, /* htt_stats_rxdma_ring_status_tlv */
+
 
     HTT_STATS_MAX_TAG,
 } htt_stats_tlv_tag_t;

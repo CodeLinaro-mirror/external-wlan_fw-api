@@ -7184,11 +7184,173 @@ typedef struct {
 /* preserve old name alias for new name consistent with the tag name */
 typedef htt_stats_sring_cmn_tlv htt_sring_cmn_tlv;
 
+/* == RXDMA RING STATUS ==
+ * Snapshot of the RXDMA-side STATUS and EMPTY/FULL counter registers of the
+ * RXDMA rings. RXDMA is shared by all pmacs, so every ring is reported
+ * regardless of the requesting pdev.
+ *
+ * Index into htt_stats_rxdma_ring_status_tlv.ring[] - DO NOT change order.
+ * Ingress rings (RXDMA is consumer) report CONSUMER_EMPTY_COUNTER,
+ * egress rings (RXDMA is producer) report PRODUCER_FULL_COUNTER.
+ */
+typedef enum {
+    /* ingress: buffers/links supplied to RXDMA */
+    HTT_STATS_RXDMA_RING_FIRST_INGRESS,
+    HTT_STATS_RXDMA_RING_WBM2RXDMA_BUF0 = HTT_STATS_RXDMA_RING_FIRST_INGRESS,
+    HTT_STATS_RXDMA_RING_WBM2RXDMA_BUF1,
+    HTT_STATS_RXDMA_RING_WBM2RXDMA_BUF2,
+    HTT_STATS_RXDMA_RING_WBM2RXDMA_LINK,
+    HTT_STATS_RXDMA_RING_FW2RXDMA_BUF0,
+    HTT_STATS_RXDMA_RING_FW2RXDMA_BUF1,
+    HTT_STATS_RXDMA_RING_FW2RXDMA_LINK0,
+    HTT_STATS_RXDMA_RING_FW2RXDMA_LINK1,
+
+    /* egress: RXDMA output to FW/REO, ids below this are egress rings */
+    HTT_STATS_RXDMA_RING_FIRST_EGRESS,
+    HTT_STATS_RXDMA_RING_RXDMA2FW0 = HTT_STATS_RXDMA_RING_FIRST_EGRESS,
+    HTT_STATS_RXDMA_RING_RXDMA2FW1,
+    HTT_STATS_RXDMA_RING_RXDMA2REO,
+
+    HTT_STATS_RXDMA_RING_NUM,
+} htt_stats_rxdma_ring_id_t;
+
+/* Max entries in htt_stats_rxdma_ring_status_tlv.ring[] (room for growth) */
+#define HTT_STATS_RXDMA_RING_MAX_ENTRIES 16
+
+#define HTT_RXDMA_RING_STATUS_MAC_ID_M      0x000000ff
+#define HTT_RXDMA_RING_STATUS_MAC_ID_S      0
+#define HTT_RXDMA_RING_STATUS_NUM_RINGS_M   0x0000ff00
+#define HTT_RXDMA_RING_STATUS_NUM_RINGS_S   8
+
+#define HTT_RXDMA_RING_STATUS_MAC_ID_GET(_var) \
+    (((_var) & HTT_RXDMA_RING_STATUS_MAC_ID_M) >> \
+     HTT_RXDMA_RING_STATUS_MAC_ID_S)
+#define HTT_RXDMA_RING_STATUS_MAC_ID_SET(_var, _val) \
+    do { \
+        HTT_CHECK_SET_VAL(HTT_RXDMA_RING_STATUS_MAC_ID, _val); \
+        ((_var) |= ((_val) << HTT_RXDMA_RING_STATUS_MAC_ID_S)); \
+    } while (0)
+
+#define HTT_RXDMA_RING_STATUS_NUM_RINGS_GET(_var) \
+    (((_var) & HTT_RXDMA_RING_STATUS_NUM_RINGS_M) >> \
+     HTT_RXDMA_RING_STATUS_NUM_RINGS_S)
+#define HTT_RXDMA_RING_STATUS_NUM_RINGS_SET(_var, _val) \
+    do { \
+        HTT_CHECK_SET_VAL(HTT_RXDMA_RING_STATUS_NUM_RINGS, _val); \
+        ((_var) |= ((_val) << HTT_RXDMA_RING_STATUS_NUM_RINGS_S)); \
+    } while (0)
+
+/* DWORD htt_stats_rxdma_ring_status_entry.status */
+#define HTT_RXDMA_RING_STATUS_NUM_VALID_WORDS_M 0x0000ffff
+#define HTT_RXDMA_RING_STATUS_NUM_VALID_WORDS_S 0
+#define HTT_RXDMA_RING_STATUS_NUM_AVAIL_WORDS_M 0xffff0000
+#define HTT_RXDMA_RING_STATUS_NUM_AVAIL_WORDS_S 16
+
+#define HTT_RXDMA_RING_STATUS_NUM_VALID_WORDS_GET(_var) \
+    (((_var) & HTT_RXDMA_RING_STATUS_NUM_VALID_WORDS_M) >> \
+     HTT_RXDMA_RING_STATUS_NUM_VALID_WORDS_S)
+#define HTT_RXDMA_RING_STATUS_NUM_VALID_WORDS_SET(_var, _val) \
+    do { \
+        HTT_CHECK_SET_VAL(HTT_RXDMA_RING_STATUS_NUM_VALID_WORDS, _val); \
+        ((_var) |= ((_val) << HTT_RXDMA_RING_STATUS_NUM_VALID_WORDS_S)); \
+    } while (0)
+
+#define HTT_RXDMA_RING_STATUS_NUM_AVAIL_WORDS_GET(_var) \
+    (((_var) & HTT_RXDMA_RING_STATUS_NUM_AVAIL_WORDS_M) >> \
+     HTT_RXDMA_RING_STATUS_NUM_AVAIL_WORDS_S)
+#define HTT_RXDMA_RING_STATUS_NUM_AVAIL_WORDS_SET(_var, _val) \
+    do { \
+        HTT_CHECK_SET_VAL(HTT_RXDMA_RING_STATUS_NUM_AVAIL_WORDS, _val); \
+        ((_var) |= ((_val) << HTT_RXDMA_RING_STATUS_NUM_AVAIL_WORDS_S)); \
+    } while (0)
+
+/* DWORD htt_stats_rxdma_ring_status_entry.head_ptr__tail_ptr */
+#define HTT_RXDMA_RING_STATUS_HEAD_PTR_M 0x0000ffff
+#define HTT_RXDMA_RING_STATUS_HEAD_PTR_S 0
+#define HTT_RXDMA_RING_STATUS_TAIL_PTR_M 0xffff0000
+#define HTT_RXDMA_RING_STATUS_TAIL_PTR_S 16
+
+#define HTT_RXDMA_RING_STATUS_HEAD_PTR_GET(_var) \
+    (((_var) & HTT_RXDMA_RING_STATUS_HEAD_PTR_M) >> \
+     HTT_RXDMA_RING_STATUS_HEAD_PTR_S)
+#define HTT_RXDMA_RING_STATUS_HEAD_PTR_SET(_var, _val) \
+    do { \
+        HTT_CHECK_SET_VAL(HTT_RXDMA_RING_STATUS_HEAD_PTR, _val); \
+        ((_var) |= ((_val) << HTT_RXDMA_RING_STATUS_HEAD_PTR_S)); \
+    } while (0)
+
+#define HTT_RXDMA_RING_STATUS_TAIL_PTR_GET(_var) \
+    (((_var) & HTT_RXDMA_RING_STATUS_TAIL_PTR_M) >> \
+     HTT_RXDMA_RING_STATUS_TAIL_PTR_S)
+#define HTT_RXDMA_RING_STATUS_TAIL_PTR_SET(_var, _val) \
+    do { \
+        HTT_CHECK_SET_VAL(HTT_RXDMA_RING_STATUS_TAIL_PTR, _val); \
+        ((_var) |= ((_val) << HTT_RXDMA_RING_STATUS_TAIL_PTR_S)); \
+    } while (0)
+
+typedef struct {
+    /** Raw RING_STATUS register
+     * BIT [15 :  0]   :- num_valid_words
+     * BIT [31 : 16]   :- num_avail_words
+     */
+    union {
+        struct {
+            A_UINT32 num_valid_words : 16,
+                     num_avail_words : 16;
+        };
+        A_UINT32 status;
+    };
+    /** Current HW CONSUMER_EMPTY_COUNTER (ingress) or
+     *  PRODUCER_FULL_COUNTER (egress). HW counter, wraps.
+     */
+    A_UINT32 counter;
+    /** Increment of counter since the previous HTT_DBG_EXT_STATS_SRNG_INFO
+     *  request (wrap-corrected). 0 on the first request after boot.
+     */
+    A_UINT32 counter_delta;
+    /** Current RXDMA-side ring pointers
+     * BIT [15 :  0]   :- head_ptr
+     * BIT [31 : 16]   :- tail_ptr
+     */
+    union {
+        struct {
+            A_UINT32 head_ptr : 16,
+                     tail_ptr : 16;
+        };
+        A_UINT32 head_ptr__tail_ptr;
+    };
+    /*
+     * reserve space that can be reclaimed in the future for new fields,
+     * without breaking backwards compatibility
+     */
+    A_UINT32 reserved[1];
+} htt_stats_rxdma_ring_status_entry;
+
+typedef struct {
+    htt_tlv_hdr_t tlv_hdr;
+    /**
+     * BIT [ 7 :  0]   :- mac_id of the requesting pdev
+     * BIT [15 :  8]   :- num_rings: valid entries in ring[]
+     * BIT [31 : 16]   :- reserved
+     */
+    union {
+        struct {
+            A_UINT32 mac_id    : 8,
+                     num_rings : 8,
+                     reserved  : 16;
+        };
+        A_UINT32 mac_id__num_rings;
+    };
+    /** Indexed by htt_stats_rxdma_ring_id_t */
+    htt_stats_rxdma_ring_status_entry ring[HTT_STATS_RXDMA_RING_MAX_ENTRIES];
+} htt_stats_rxdma_ring_status_tlv;
+
 /* STATS_TYPE : HTT_DBG_EXT_STATS_SRNG_INFO
  * TLV_TAGS:
  *     - HTT_STATS_SRING_CMN_TAG
  *     - HTT_STATS_STRING_TAG
  *     - HTT_STATS_SRING_STATS_TAG
+ *     - HTT_STATS_RXDMA_RING_STATUS_TAG (one, after all sring TLVs)
  */
 /* NOTE:
  * This structure is for documentation, and cannot be safely used directly.
@@ -9343,6 +9505,57 @@ typedef struct {
      * htt_pdev_stats_cca_counters_tlv cca_hist_tlv[1];
      */
 } htt_pdev_cca_stats_hist_v1_tlv;
+
+/* RXPCU MPDU/PPDU drop and filter counter histogram.
+ * Appended to the HTT_DBG_EXT_STATS_PDEV_RX response. One
+ * htt_stats_pdev_rxpcu_drop_hist_tlv is followed by num_records
+ * htt_stats_pdev_rxpcu_drop_counters_tlv, oldest first. All counter values
+ * are deltas over one collection_interval.
+ *
+ * TLV_TAGS:
+ *      - HTT_STATS_PDEV_RXPCU_DROP_HIST_TAG
+ *      - HTT_STATS_PDEV_RXPCU_DROP_COUNTERS_TAG
+ */
+typedef struct {
+    htt_tlv_hdr_t tlv_hdr;
+
+    /** The channel number on which these stats were collected */
+    A_UINT32 chan_num;
+
+    /** Number of htt_stats_pdev_rxpcu_drop_counters_tlv that follow */
+    A_UINT32 num_records;
+
+    /** Collection interval in ms (100) */
+    A_UINT32 collection_interval;
+} htt_stats_pdev_rxpcu_drop_hist_tlv;
+
+typedef struct {
+    htt_tlv_hdr_t tlv_hdr;
+
+    /** MPDUs failing FCS */
+    A_UINT32 fcs_fail_cnt;
+    /** MPDUs passing the RXPCU frame filter (FILTER_IN_CNT) */
+    A_UINT32 filter_pass_cnt;
+    /** MPDUs dropped by the RXPCU frame filter (FILTER_OUT_CNT) */
+    A_UINT32 filter_out_cnt;
+
+    /** Total PPDUs dropped for no resource (sum of the 4 ppdu_* below) */
+    A_UINT32 no_rsc_drop_ppdu_total;
+    /** Total MPDUs dropped for no resource (sum of the 4 mpdu_* below) */
+    A_UINT32 no_rsc_drop_mpdu_total;
+
+    /* no-resource PPDU drops by reason */
+    A_UINT32 no_rsc_drop_ppdu_scf;
+    A_UINT32 no_rsc_drop_ppdu_spf;
+    A_UINT32 no_rsc_drop_ppdu_sfm;
+    A_UINT32 no_rsc_drop_ppdu_rxpcu_busy;
+
+    /* no-resource MPDU drops by reason */
+    A_UINT32 no_rsc_drop_mpdu_scf;
+    A_UINT32 no_rsc_drop_mpdu_spf;
+    A_UINT32 no_rsc_drop_mpdu_sfm;
+    A_UINT32 no_rsc_drop_mpdu_gse;
+} htt_stats_pdev_rxpcu_drop_counters_tlv;
 
 #define HTT_TWT_SESSION_FLAG_FLOW_ID_M 0x0000000f
 #define HTT_TWT_SESSION_FLAG_FLOW_ID_S 0
