@@ -33585,6 +33585,16 @@ typedef enum {
     WMI_NAN_CONF_CHANGE_ENABLE_RANGING        = 0x00000040,
     WMI_NAN_CONF_CHANGE_ENABLE_EARLY_DW_TERM  = 0x00000080,
     WMI_NAN_CONF_CHANGE_SUPP_DISC_BANDS       = 0x00000100,
+    /**
+     * Set when pairing_setup field in wmi_nan_ctrl_config_param changes.
+     * FW advertises pairing setup capability in DCEA.
+     */
+    WMI_NAN_CONF_CHANGE_PAIRING_SETUP         = 0x00000200,
+    /**
+     * Set when pairing_npk_caching field in wmi_nan_ctrl_config_param changes.
+     * FW advertises NPK/NIK caching capability in DCEA.
+     */
+    WMI_NAN_CONF_CHANGE_PAIRING_NPK_CACHING   = 0x00000400,
 } WMI_NAN_CONFIG_CHANGE_PARAM;
 
 /*
@@ -34064,10 +34074,10 @@ typedef struct {
      */
     wmi_mac_addr followup_dest;
     /**
-     * SDEA control field bitmap; use WMI_NAN_DISC_SDEA_CTRL_GET/SET macros;
-     * bit2=Data Path Required, bit6=Security Required, bit7=Ranging Required.
-     * For ranging: Publisher sets bit7 only (no ranging_config TLV needed).
-     *              Subscriber sets bit7 AND sends ranging_config TLV.
+     * DEPRECATED: do not set. Driver uses explicit boolean fields below
+     * (data_path_required, security_required, gtk_required) instead of
+     * packing SDEA bits into this field. FW ignores this field.
+     * Retained for backward compatibility only.
      */
     A_UINT32 sdea_ctrl;
     /**
@@ -34088,8 +34098,14 @@ typedef struct {
     /**
      * Packed boolean flags; use WMI_NAN_DISC_SERVICE_REQ_FLAGS_GET/SET macros;
      *  bit0=close_range, bit1=publish_bcast, bit2=subscribe_active,
-     *  bit3=gtk_required, bit4=pairing_setup, bit5=pairing_cache,
-     *  bit6=pairing_verify, bit7=nd_pmk_valid, bits8-31=reserved
+     *  bit3=gtk_required (DEPRECATED: use gtk_required field below),
+     *  bit4=DEPRECATED (was pairing_setup; now device-level, sent via
+     *       WMI_NAN_ENABLE_CMDID or WMI_NAN_CONFIG_CMDID),
+     *  bit5=DEPRECATED (was pairing_cache; now device-level, sent via
+     *       WMI_NAN_ENABLE_CMDID or WMI_NAN_CONFIG_CMDID),
+     *  bit6=DEPRECATED (was pairing_verify; now device-level, sent via
+     *       WMI_NAN_ENABLE_CMDID or WMI_NAN_CONFIG_CMDID),
+     *  bit7=nd_pmk_valid, bits8-31=reserved
      */
     A_UINT32 service_req_flags;
     /** Actual number of bytes in TLV serv_spec_info[]; max 255 */
@@ -34105,6 +34121,68 @@ typedef struct {
      * in the TLV extra_nan_attrs[]
      */
     A_UINT32 extra_nan_attrs_len;
+
+    /**
+     * 1 = Data Path (NDP) required for this service (replaces sdea_ctrl bit 2);
+     * 0 = no NDP required.
+     * Maps to: cfg80211_nan_func.data_path_required
+     */
+    A_UINT32 data_path_required;
+
+    /**
+     * 1 = Security required for this service (replaces sdea_ctrl bit 6);
+     * 0 = no security required.
+     * Maps to: cfg80211_nan_func.security_required
+     */
+    A_UINT32 security_required;
+
+    /**
+     * 1 = GTK protection required (replaces sdea_ctrl bit 10);
+     * 0 = not required.
+     * Independent of group_keys field.
+     * Maps to: cfg80211_nan_func.gtk_required
+     */
+    A_UINT32 gtk_required;
+
+    /**
+     * Group-key cipher suite support for this service.
+     * Uses NAN_GTKSA_* defines from wlan_nan_msg.h:
+     *   NAN_GTKSA_IGTKSA_BIGTKSA_NOT_SUPPORTED (0) = none (default)
+     *   NAN_GTKSA_IGTKSA_SUPPORTED_BIGTKSA_NOT_SUPPORTED (1) = GTK + IGTK
+     *   NAN_GTKSA_IGTKSA_BIGTKSA_SUPPORTED (2) = GTK + IGTK + BIGTK
+     * FW advertises corresponding ciphers in CSIA.
+     * Independent of gtk_required.
+     * Maps to: cfg80211_nan_func.group_keys
+     */
+    A_UINT32 group_keys_support;
+
+    /**
+     * 1 = use NCS-BIP-GMAC-256 for IGTK/BIGTK;
+     * 0 = use default BIP cipher.
+     * Valid only when group_keys ==
+     *     NAN_GTKSA_IGTKSA_BIGTKSA_SUPPORTED.
+     * Maps to: cfg80211_nan_func.bip_gmac_256
+     */
+    A_UINT32 bip_gmac_256;
+
+    /**
+     * 1 = FW sends NAN Ranging Report attribute after each FTM session;
+     * 0 = no Ranging Report (default).
+     * Valid for both Publish and Subscribe service types.
+     * Maps to: cfg80211_nan_func.range_report
+     */
+    A_UINT32 range_report;
+
+    /**
+     * 1 = ranging required for this service; 0 = no ranging.
+     * Replaces the ranging_required field in the ranging_config TLV.
+     * Publisher: set this field only — no ranging_config TLV needed.
+     * Subscriber: set this field AND send the ranging_config TLV
+     *             with full ranging parameters (interval, geofence etc.).
+     * Maps to: cfg80211_nan_func.ranging_required
+     */
+    A_UINT32 ranging_required;
+
     /**
      * TLV (tag length value) parameters follow this structure:
      * A_UINT8  service_id[];        6-byte NAN Service ID,
@@ -34115,17 +34193,17 @@ typedef struct {
      * A_UINT8  rx_match_filter[];   RX match filter byte stream
      * A_UINT8  tx_match_filter[];   TX match filter byte stream
      * A_UINT32 cipher_suites[];     NAN cipher suite ID array
-     * A_UINT8  nd_pmk[];            NAN Data Path PMK, 32 bytes;
+     * A_UINT8  nd_pmk[];            NAN Data Path PMK; 32 or 48 bytes;
      *                               present only when bit7 of
      *                               service_req_flags is set
-     * A_UINT8  extra_nan_attrs[];   extra NAN attrs like Device Cap,
-     *                               Shared Key Desc, CSIA cap etc.
-     *                               are sent in stream of bytes
-     *                               (ieee80211 protocol order).
+     * A_UINT8  extra_nan_attrs[];   NAN attribute byte stream in
+     *                               ieee80211 protocol order.
+     *                               Currently carries NIRA attribute.
+     *                               FW appends this to the SDF as-is.
      *                               The host must manually byteswap
      *                               these bytes within each 4-byte word
      *                               if the host's endianness doesn’t
-     *                               match the target’s, to ensure the
+     *                               match the target's, to ensure the
      *                               expected byte order is maintained.
      */
 } wmi_nan_disc_service_req_cmd_fixed_param;
@@ -34137,6 +34215,7 @@ typedef struct {
  *            no ranging_config TLV needed.
  * Subscriber: set ranging_required=1 in fixed_param AND send this TLV
  *             with full ranging parameters (interval, geofence etc.).
+ * Absent (zero-length TLV) when ranging not required.
  */
 
 /**
@@ -34510,6 +34589,7 @@ typedef struct {
  * All other parameters and remaining TTL are preserved unchanged.
  * The service is identified by its cookie.
  * Follow-up update is not supported.
+ * Currently, the kernel interface supports Publish update only.
  *
  * Maps to: NL80211_CMD_UPDATE_NAN_PUBLISH / cfg80211_nan_update_publish.
  */
@@ -34638,7 +34718,10 @@ typedef struct {
      * peer_requires_ranging fields. Contents available in received SDF frame.
      */
     A_UINT32 sdea_ctrl;
-    /** Peer's pairing bootstrap methods bitmap */
+    /**
+     * DEPRECATED: Peer's pairing bootstrap methods bitmap.
+     * Available in NPBA attribute of received SDF frame.
+     */
     A_UINT32 bootstrap_methods;
     /** 1 = peer requires NDP (derived from SDEA bit 2); 0 = no NDP required */
     A_UINT32 data_path;
@@ -35189,6 +35272,12 @@ typedef struct {
      * Maps to: cfg80211_nan_ndp_respond.qos_max_latency
      */
     A_UINT32 qos_max_latency; /* NAN slots; 0xFFFF = no preference */
+    /**
+     * GTK cipher suite bitmap selected by the host, using nan_csid_bits_t.
+     * Valid only when nan_gtk_required is set; otherwise must be zero.
+     * Only GTK cipher suite bits are valid.
+     */
+    A_UINT32 nan_gtk_csid;
     /**
      * TLV (tag length value) parameters follow the ndp_responder_req
      * structure. The TLV's are:
