@@ -51,6 +51,7 @@
 #endif
 
 /*
+ * fix htt version issue
  * HTT version history:
  * 1.0  initial numbered version
  * 1.1  modifications to STATS messages.
